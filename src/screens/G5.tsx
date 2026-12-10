@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { Check } from 'lucide-react';
 import type { FlowAction, FlowState } from '../app/flow';
 import { speak, stopSpeech } from '../app/speech';
 import { COPY } from '../copy';
@@ -39,9 +38,7 @@ export function G5({ state, dispatch, onLongPressLogo }: G5Props) {
       />
 
       <div className="g5-center">
-        <div className="g5-badge" aria-hidden="true">
-          <Check size={36} strokeWidth={2} />
-        </div>
+        <img className="g5-symbol" src={`${import.meta.env.BASE_URL}logos/navia-symbol2-white.svg`} alt="" />
         <h1 className="screen-title">{COPY.g5.title}</h1>
         <p className="g5-place">{dest.name}</p>
         <p className="g5-duration">{COPY.g5.walked(dest.totalMinutes)}</p>

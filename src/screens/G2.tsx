@@ -60,7 +60,7 @@ export function G2({ state, dispatch, onLongPressLogo }: G2Props) {
         />
         <div className="g2-overview">
           <h2>{COPY.g2.overviewTitle}</h2>
-          <p>{COPY.g2.firstStep(dest.steps[0])}</p>
+          <p>도보로 이동하는 경로예요.</p>
           {hasRealRoute(dest.id) ? (
             <OpenMap stepIndex={0} destinationName={dest.name} useRealRoute />
           ) : null}

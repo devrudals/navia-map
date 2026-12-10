@@ -39,3 +39,5 @@
   font-weight: 400;
   color: var(--text-2);
 }
+
+.g5-screen{background:#00352f;color:white}.g5-symbol{width:100px;height:auto;margin:0 auto 24px}.g5-screen .screen-title,.g5-screen .g5-place,.g5-screen .g5-duration,.g5-screen .small-note,.g5-screen .top-bar__sound{color:#fff}.phone-viewport:has(.g5-screen){background:#00352f}

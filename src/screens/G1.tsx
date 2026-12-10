@@ -93,7 +93,7 @@ export function G1({ state, dispatch, captureMode, onLongPressLogo }: G1Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.g1DemoTrigger]);
 
-  const label = phase === 'listening' ? COPY.g1.listeningLabel : COPY.g1.idleLabel;
+  const label = phase === 'heard' ? '이렇게 들었어요' : phase === 'listening' ? COPY.g1.listeningLabel : COPY.g1.idleLabel;
   const transcript = phase === 'heard' ? DEMO_SUPPORT.speechSample : undefined;
 
   return (
@@ -123,7 +123,7 @@ export function G1({ state, dispatch, captureMode, onLongPressLogo }: G1Props) {
       <div className="screen-actions">
         <Button
           variant="secondary"
-          onClick={() => dispatch({ type: 'SHOW_TOAST', message: COPY.g1.favoritesToast })}
+          onClick={() => {clearTimers(); stopSpeech(); dispatch({type:'NAVIGATE',to:'N1'});}}
         >
           {COPY.g1.favoritesBtn}
         </Button>

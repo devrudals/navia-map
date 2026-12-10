@@ -115,7 +115,7 @@ export function G3({ state, dispatch, onLongPressLogo }: G3Props) {
     speak(orienting ? COPY.g3.orientSpeak : stepText);
   };
 
-  const turn = turnAtStep(state.guideStep);
+  const turn = realRoute ? turnAtStep(state.guideStep) : /오른쪽/.test(visualStep.action) ? 'right' : /왼쪽/.test(visualStep.action) ? 'left' : 'straight';
   const TurnIcon = turn === 'right' ? CornerUpRight : turn === 'left' ? CornerUpLeft : ArrowUp;
   const aligned = orientLeft < 4;
 
@@ -153,19 +153,11 @@ export function G3({ state, dispatch, onLongPressLogo }: G3Props) {
             {COPY.g3.progress(state.guideStep + 1, dest.steps.length, remainingMin)}
           </p>
 
-          <div className="g3-wing-slot">
-            <WingMoment visible={wingVisible} triggerKey={state.wingKey} />
-          </div>
-
-          <p className="g3-action-label">{COPY.g3.actionLabel}</p>
+          <div className="g3-direction" aria-hidden="true"><TurnIcon size={112} strokeWidth={2.5}/></div>
           <p className="g3-step">{visualStep.action}</p>
           <p className="g3-landmark">{visualStep.landmark}</p>
-          {realRoute ? (
-            <p className="g3-turn">
-              <TurnIcon size={26} strokeWidth={2.4} aria-hidden="true" />
-              <span>{COPY.g3.segment(turn, segmentMeters(state.guideStep))}</span>
-            </p>
-          ) : null}
+          {realRoute ? <p className="g3-turn">{COPY.g3.segment(turn, segmentMeters(state.guideStep))}</p> : null}
+          {wingVisible && <div className="g3-wing-slot"><WingMoment visible={wingVisible} triggerKey={state.wingKey}/></div>}
         </>
       )}
 

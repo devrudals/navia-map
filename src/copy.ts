@@ -85,9 +85,9 @@ export const COPY = {
     title: '어디로 가 볼까요?',
     speakPrompt: '어디로 가 볼까요? 가고 싶은 곳을 말씀해 주세요.',
     idleLabel: '가고 싶은 곳을 말씀해 주세요',
-    listeningLabel: '듣는 중',
+    listeningLabel: '듣고 있어요. 말씀해 주세요.',
     heardSpeak: (dest: string) => `${dest}로 찾았어요`,
-    favoritesBtn: '자주 가는 곳에서 고르기',
+    favoritesBtn: '목적지 직접 고르기',
     favoritesToast: '자주 가는 곳 목록으로 넘어가요 · 프로토타입',
   },
   g2: {
@@ -125,8 +125,8 @@ export const COPY = {
   },
   g4: {
     title: '괜찮아요, 다시 알려 드릴게요',
-    panelValue: '지금 계신 곳에서 길을 다시 찾고 있어요',
-    panelNote: '잠시 뒤 안내 화면으로 돌아가요',
+    panelValue: '안전한 곳에 잠시 멈춰 주세요',
+    panelNote: '현재 위치를 확인하고 다시 안내할게요.',
     returnNowBtn: '지금 돌아가기',
   },
   g5: {
@@ -143,7 +143,7 @@ export const COPY = {
     choiceHint: '가고 싶은 곳을 누르면 길을 안내해 드려요',
     speakPrompt: (names: string[]) =>
       `지금 걸어서 가볼 만한 곳 두 곳이에요. ${names.join(', ')} 중에서 골라 보세요.`,
-    moreBtn: '다른 곳 말로 찾기',
+    moreBtn: '가고 싶은 곳 직접 말하기',
     moreToast: '다른 추천 장소 보기로 넘어가요 · 프로토타입',
   },
   a1: {
