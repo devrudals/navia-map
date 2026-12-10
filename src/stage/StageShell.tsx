@@ -12,13 +12,14 @@ import {
   type ReactNode,
 } from 'react';
 import type { FlowAction, FlowState, ScreenId } from '../app/flow';
+import { hasRealRoute } from '../app/route';
 import { stopSpeech } from '../app/speech';
-import { DemoPanel } from '../components/DemoPanel';
 import { Toast } from '../components/Toast';
 import { COPY } from '../copy';
 import { DEMO_SUPPORT, getDestinationById } from '../demo';
 import { NabiaDevice, type DeviceButtonPosition, type DeviceTransitionKind } from './NabiaDevice';
 import { LocationMap, type WalkPhase } from './LocationMap';
+import { SCENARIOS, ScenarioPanel, type ScenarioKind } from './ScenarioPanel';
 import { PhoneBack } from './PhoneBack';
 import { PhoneHomeScreen } from './PhoneHomeScreen';
 import { PhoneLockScreen } from './PhoneLockScreen';
@@ -59,9 +60,10 @@ export interface StageShellProps {
   state: FlowState;
   dispatch: React.Dispatch<FlowAction>;
   initialAppRequested?: boolean;
-  sheetOpen: boolean;
-  onToggleSheet: () => void;
-  onCloseSheet: () => void;
+  /** 휴대폰 앱 모드용(무대에서는 쓰지 않음 — 무대는 시나리오 패널을 쓴다) */
+  sheetOpen?: boolean;
+  onToggleSheet?: () => void;
+  onCloseSheet?: () => void;
   children: ReactNode;
 }
 
@@ -121,9 +123,6 @@ export function StageShell({
   state,
   dispatch,
   initialAppRequested = false,
-  sheetOpen,
-  onToggleSheet,
-  onCloseSheet,
   children,
 }: StageShellProps) {
   // URL로 특정 화면을 바로 열면(?screen= 등) 기기가 붙어 있고 앱이 열린 상태로 시작한다.
@@ -155,7 +154,10 @@ export function StageShell({
   const [nfcBanner, setNfcBanner] = useState<string | null>(null);
   const [flash, setFlash] = useState<StageSubtitle | null>(null);
   const [arrived, setArrived] = useState(false);
-  const [autoRunning, setAutoRunning] = useState(false);
+  const [autoKind, setAutoKind] = useState<ScenarioKind | null>(null);
+  const [offRoute, setOffRoute] = useState(false);
+  const [walkResetKey, setWalkResetKey] = useState(0);
+  const [panelOpen, setPanelOpen] = useState(true);
   const autoRef = useRef<object | null>(null);
 
   const dragRef = useRef<DragOrigin | null>(null);
@@ -170,6 +172,7 @@ export function StageShell({
     registered,
     attached,
     screen: state.screen,
+    flow: state,
   });
   live.current = {
     phoneScreen,
@@ -177,6 +180,7 @@ export function StageShell({
     registered,
     attached,
     screen: state.screen,
+    flow: state,
   };
 
   const schedule = useCallback((fn: () => void, ms: number) => {
@@ -231,6 +235,17 @@ export function StageShell({
     if (state.screen === 'G3') setArrived(false);
     if (state.screen === 'G5') setArrived(true);
   }, [appOpen, state.screen]);
+
+  // 새 길 안내(방향 맞추기 시작) → 사람을 출발점으로, 이탈 표시는 G4를 지나면 끝
+  const orientingNow = appOpen && state.screen === 'G3' && !state.oriented;
+  const wasOrienting = useRef(false);
+  useEffect(() => {
+    if (orientingNow && !wasOrienting.current) setWalkResetKey((k) => k + 1);
+    wasOrienting.current = orientingNow;
+  }, [orientingNow]);
+  useEffect(() => {
+    if (state.screen !== 'G3') setOffRoute(false);
+  }, [state.screen]);
 
   // 길 안내 단계가 바뀔 때마다 진동 — 화면이 꺼져 있어도.
   const prevStepRef = useRef<number | null>(null);
@@ -290,6 +305,10 @@ export function StageShell({
 
       if (s.appOpen && s.phoneScreen === 'app') {
         if (IN_APP_READ_SCREENS.includes(s.screen)) {
+          if (s.screen === 'G3' && position === 'top' && s.flow.oriented) {
+            const d = getDestinationById(s.flow.guideDestinationId);
+            showFlash(COPY.g3.confirmSpeak(d.steps[s.flow.guideStep] ?? d.steps[0]), 'app');
+          }
           dispatch({ type: 'PRESS_PHYSICAL_BUTTON', position });
           return;
         }
@@ -355,41 +374,75 @@ export function StageShell({
     showFlash(COPY.stage.subtitleDetached);
   }, [dispatch, showFlash]);
 
-  const resetAll = useCallback(() => {
-    clearTimers();
-    readTokenRef.current += 1;
-    stopSpeech();
-    dragRef.current = null;
-    setIsDragging(false);
-    setInSnapZone(false);
-    setIsPulsing(false);
-    setIsShaking(false);
-    setPressed(null);
-    setNfcWave(null);
-    setNfcBanner(null);
-    setFlash(null);
-    setAttached(false);
-    setTransitionKind('return');
-    setPos({ x: TABLE_POS.x, y: TABLE_POS.y });
-    setPhoneScreen('off');
-    setAppOpen(false);
-    setRegistered(false);
-    setArrived(false);
-    dispatch({ type: 'RESET', initialScreen: 'H1' });
-  }, [clearTimers, dispatch]);
+  /** 무대를 한 번에 원하는 상태로 맞춘다 — 처음부터(0)와 시나리오 준비에 쓴다 */
+  const prepare = useCallback(
+    (o: {
+      registered: boolean;
+      attached: boolean;
+      appOpen: boolean;
+      screen: PhoneScreenState;
+      flow?: FlowAction[];
+    }) => {
+      clearTimers();
+      readTokenRef.current += 1;
+      stopSpeech();
+      dragRef.current = null;
+      setIsDragging(false);
+      setInSnapZone(false);
+      setIsPulsing(false);
+      setIsShaking(false);
+      setPressed(null);
+      setNfcWave(null);
+      setNfcBanner(null);
+      setFlash(null);
+      setOffRoute(false);
+      setArrived(false);
+      setAttached(o.attached);
+      setTransitionKind(o.attached ? 'none' : 'return');
+      setPos(
+        o.attached ? { x: ATTACH_POS.x, y: ATTACH_POS.y } : { x: TABLE_POS.x, y: TABLE_POS.y },
+      );
+      setRegistered(o.registered);
+      setAppOpen(o.appOpen);
+      setPhoneScreen(o.screen);
+      setWalkResetKey((k) => k + 1);
+      dispatch({ type: 'RESET', initialScreen: 'H1' });
+      o.flow?.forEach((a) => dispatch(a));
+    },
+    [clearTimers, dispatch],
+  );
 
-  /* ---------- 자동 시연 (P) ----------
-     발표·녹화용. 실제로 손으로 하는 조작(전원·붙이기·버튼·떼기)을 같은 함수로 순서대로 실행한다. */
+  const resetAll = useCallback(() => {
+    prepare({ registered: false, attached: false, appOpen: false, screen: 'off' });
+  }, [prepare]);
+
+  /** 길 이탈 연출: 사람 점이 경로 밖으로 나간 뒤 앱이 알아채고(G4) 다시 안내한다 */
+  const triggerOffRoute = useCallback(() => {
+    const s = live.current;
+    if (!s.appOpen || s.screen !== 'G3' || !s.flow.oriented) {
+      showFlash(COPY.stage.subtitleOffRouteHint);
+      return;
+    }
+    setOffRoute(true);
+    schedule(() => {
+      if (live.current.screen !== 'G3') return;
+      buzz();
+      dispatch({ type: 'OFF_ROUTE' });
+    }, 2400);
+  }, [buzz, dispatch, schedule, showFlash]);
+
+  /* ---------- 시나리오 자동 시연 ----------
+     발표·녹화용. 손으로 하는 조작(전원·붙이기·버튼·떼기)과 같은 함수를 순서대로 부른다. */
 
   const stopAuto = () => {
     autoRef.current = null;
-    setAutoRunning(false);
+    setAutoKind(null);
   };
 
-  const runAuto = async () => {
+  const runScenario = async (kind: ScenarioKind) => {
     const token = {};
     autoRef.current = token;
-    setAutoRunning(true);
+    setAutoKind(kind);
     const alive = () => autoRef.current === token;
     const wait = (ms: number) =>
       new Promise<void>((resolve, reject) => {
@@ -424,15 +477,16 @@ export function StageShell({
         };
         requestAnimationFrame(frame);
       });
+    const say = (text: string, kindOf: StageSubtitle['kind'] = 'context') =>
+      showFlash(text, kindOf);
 
-    try {
-      resetAll();
-      await wait(1000);
-      showFlash(COPY.stage.autoIntro, 'context');
-      await wait(2800);
+    // ① 처음 붙이고 등록하기
+    const setupPart = async () => {
+      say(COPY.stage.autoIntroSetup);
+      await wait(2600);
       wakePhone();
       await wait(1800);
-      showFlash(COPY.stage.autoAttach, 'context');
+      say(COPY.stage.autoAttach);
       await wait(1200);
       await attachSlowly();
       await wait(2200);
@@ -450,21 +504,30 @@ export function StageShell({
       dispatch({ type: 'NAVIGATE', to: 'S4' });
       await wait(2400);
       dispatch({ type: 'OPEN_APP_ICON' });
-      await wait(2400);
-      showFlash(COPY.stage.autoGuide, 'context');
+      await wait(2000);
+      say(COPY.stage.autoSetupDone);
+      await wait(2600);
+    };
+
+    // ② 목적지 말하고 출발 → 방향 맞추기 → 화면 끄고 걷기 → 도착 → 장소 탐색
+    const guidePart = async () => {
+      say(COPY.stage.autoIntro);
+      await wait(2800);
+      say(COPY.stage.autoGuide);
       await wait(1600);
       pressDevice('top');
       await waitFor(() => live.current.screen === 'G1', 3000);
       await wait(1800);
-      showFlash(DEMO_SUPPORT.speechSample, 'user');
+      say(DEMO_SUPPORT.speechSample, 'user');
       await waitFor(() => live.current.screen === 'G2', 9000);
       await wait(3400);
       dispatch({ type: 'START_GUIDE' });
-      await wait(3600);
-      showFlash(COPY.stage.autoScreenOff, 'context');
+      await waitFor(() => live.current.flow.oriented, 10000);
+      await wait(3200);
+      say(COPY.stage.autoScreenOff);
       await wait(1600);
       pressPower();
-      await wait(6200);
+      await wait(3600);
       dispatch({ type: 'NEXT_STEP' });
       await wait(7000);
       dispatch({ type: 'NEXT_STEP' });
@@ -472,18 +535,103 @@ export function StageShell({
       pressPower(); // 다시 켜서 확인
       await wait(3600);
       dispatch({ type: 'NEXT_STEP' });
-      await wait(7000);
+      await wait(6800);
       dispatch({ type: 'NEXT_STEP' }); // 도착
       await wait(4600);
-      showFlash(COPY.stage.autoNearby, 'context');
+      say(COPY.stage.autoNearby);
       await wait(1600);
       pressDevice('bottom');
       await wait(5200);
-      detachDevice();
+    };
+
+    // ③ 걷는 중: 잘 가고 있는지 확인 · 길 이탈 · 화면 꺼짐
+    const walkingPart = async () => {
+      say(COPY.stage.autoWalkIntro);
+      await wait(3000);
+      pressDevice('top');
+      await wait(5600);
+      say(COPY.stage.autoOffRouteIntro);
+      await wait(2000);
+      triggerOffRoute();
+      await waitFor(() => live.current.screen === 'G4', 4000);
+      await waitFor(() => live.current.screen === 'G3', 6000);
+      await wait(3600);
+      say(COPY.stage.autoScreenOffTry);
+      await wait(1800);
+      pressPower();
+      await wait(1600);
+      pressDevice('top');
+      await wait(3400);
+      dispatch({ type: 'NEXT_STEP' });
+      await wait(5000);
+      pressPower();
+      await wait(2600);
+      pressDevice('top');
+      await wait(5400);
+    };
+
+    // ④ 고장 났을 때: 점검 → 무료 교체 → 우체통 반송 → 진행 확인
+    const asPart = async () => {
+      say(COPY.stage.autoAsIntro);
+      await wait(2600);
+      dispatch({ type: 'NAVIGATE', to: 'A1' });
+      await wait(2600);
+      dispatch({ type: 'SET_CHECK_MODE', mode: 'ng' });
+      dispatch({ type: 'SET_AS_REASON', reason: 'no_response' });
+      dispatch({ type: 'NAVIGATE', to: 'A2' });
+      await wait(2200);
+      say(COPY.stage.autoAsCheck);
+      await wait(1400);
+      pressDevice('top');
+      await wait(3400);
+      dispatch({ type: 'NAVIGATE', to: 'A4' });
       await wait(3200);
-      showFlash(COPY.stage.autoEnd, 'context');
+      dispatch({ type: 'ENTER_A7' });
+      await wait(3400);
+      dispatch({ type: 'ENTER_A8', step: 1 });
+      await wait(2800);
+      dispatch({ type: 'NEXT_STEP' });
+      await wait(2600);
+      dispatch({ type: 'NEXT_STEP' });
+      await wait(3000);
+      say(COPY.stage.autoAsEnd);
+      await wait(3000);
+    };
+
+    try {
+      if (kind === 'setup' || kind === 'all') {
+        resetAll();
+        await wait(900);
+        await setupPart();
+      }
+      if (kind === 'guide') {
+        prepare({ registered: true, attached: true, appOpen: false, screen: 'home' });
+        await wait(900);
+      }
+      if (kind === 'guide' || kind === 'all') await guidePart();
+      if (kind === 'walking') {
+        prepare({
+          registered: true,
+          attached: true,
+          appOpen: true,
+          screen: 'app',
+          flow: [{ type: 'START_GUIDE' }, { type: 'SET_ORIENTED' }, { type: 'NEXT_STEP' }],
+        });
+        await wait(1600);
+        await walkingPart();
+      }
+      if (kind === 'as') {
+        prepare({ registered: true, attached: true, appOpen: true, screen: 'app' });
+        await wait(1200);
+        await asPart();
+      }
+      if (kind === 'all') {
+        detachDevice();
+        await wait(3200);
+      }
+      say(COPY.stage.autoEnd);
     } catch {
-      // P로 멈춤
+      // 멈춤
     } finally {
       if (alive()) stopAuto();
     }
@@ -499,7 +647,7 @@ export function StageShell({
       case 'd':
       case 'D':
         e.preventDefault();
-        onToggleSheet();
+        setPanelOpen((v) => !v);
         break;
       case 'l':
       case 'L':
@@ -520,7 +668,19 @@ export function StageShell({
       case 'P':
         e.preventDefault();
         if (autoRef.current) stopAuto();
-        else void runAuto();
+        else void runScenario('all');
+        break;
+      case '1':
+      case '2':
+      case '3':
+      case '4':
+        e.preventDefault();
+        void runScenario(SCENARIOS[Number(e.key) - 1].kind);
+        break;
+      case 'x':
+      case 'X':
+        e.preventDefault();
+        triggerOffRoute();
         break;
       case 'ArrowRight':
         // 길 안내 중이면 다음 지점으로 — 화면이 꺼져 있어도 동작
@@ -626,6 +786,8 @@ export function StageShell({
 
   let subtitle: StageSubtitle;
   if (flash) subtitle = flash;
+  else if (appOpen && state.screen === 'G4') subtitle = { kind: 'app', text: COPY.g4.title };
+  else if (guiding && !state.oriented) subtitle = { kind: 'app', text: COPY.g3.orientSpeak };
   else if (guiding) subtitle = { kind: 'app', text: stepText };
   else if (!attached)
     subtitle = {
@@ -642,12 +804,16 @@ export function StageShell({
   else if (state.screen === 'S2') subtitle = { kind: 'context', text: COPY.stage.subtitleSetup };
   else subtitle = { kind: 'context', text: COPY.stage.subtitleDefault };
 
-  const hasRoute = dest.id === 'aramnuri' || dest.id === 'aram-museum';
+  const hasRoute = hasRealRoute(dest.id);
   const walkPhase: WalkPhase = arrived
     ? { kind: 'arrived' }
-    : guiding
-      ? { kind: 'guiding', step: state.guideStep }
-      : { kind: 'idle' };
+    : appOpen && state.screen === 'G3' && !state.oriented
+      ? { kind: 'orienting' }
+      : appOpen && (state.screen === 'G4' || (state.screen === 'G3' && offRoute))
+        ? { kind: 'offroute', step: state.guideStep }
+        : guiding
+          ? { kind: 'guiding', step: state.guideStep }
+          : { kind: 'hold' };
 
   const lockNotification = guiding ? { title: COPY.stage.lockGuideNotif, body: stepText } : null;
 
@@ -729,7 +895,7 @@ export function StageShell({
       <div className="stage-scale-box" style={scaleBoxStyle}>
         <div className="stage-canvas" style={canvasStyle}>
           <header className="stage-topbar">
-            {autoRunning ? <span className="stage-auto-chip">{COPY.stage.autoRunning}</span> : null}
+            {autoKind ? <span className="stage-auto-chip">{COPY.stage.autoRunning}</span> : null}
             <span className="stage-key-legend">{COPY.stage.keyLegend}</span>
           </header>
 
@@ -743,7 +909,7 @@ export function StageShell({
               ) : null}
             </div>
             <div className="stage-on-road__body">
-              <LocationMap phase={walkPhase} hasRoute={hasRoute} />
+              <LocationMap phase={walkPhase} resetKey={walkResetKey} hasRoute={hasRoute} />
             </div>
           </aside>
 
@@ -861,6 +1027,18 @@ export function StageShell({
             />
           )}
 
+          {panelOpen ? (
+            <ScenarioPanel
+              running={autoKind}
+              onRun={(k) => void runScenario(k)}
+              onStop={stopAuto}
+              onReset={() => {
+                stopAuto();
+                resetAll();
+              }}
+            />
+          ) : null}
+
           <div
             className={['stage-subtitle-bar', `is-${subtitle.kind}`].join(' ')}
             style={subtitleBarStyle}
@@ -882,10 +1060,6 @@ export function StageShell({
           <footer className="stage-disclaimer">{COPY.stage.disclaimer}</footer>
         </div>
       </div>
-
-      {sheetOpen ? (
-        <DemoPanel state={state} dispatch={dispatch} variant="sheet" onClose={onCloseSheet} />
-      ) : null}
     </div>
   );
 }

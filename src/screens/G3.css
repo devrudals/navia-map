@@ -41,3 +41,51 @@
 .g3-controls .mini-map__svg {
   max-height: 176px;
 }
+
+/* 방향 맞추기 */
+.g3-compass {
+  display: flex;
+  justify-content: center;
+  margin: var(--sp-3) 0 var(--sp-4);
+}
+
+.g3-compass__dial {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  background-color: var(--card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out);
+}
+
+.g3-compass__dial.is-aligned {
+  border-color: var(--mint-strong);
+  background-color: var(--mint);
+}
+
+.g3-compass__arrow {
+  color: var(--text);
+}
+
+.g3-sub {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+/* 지금 단계: 꺾는 방향 + 걸을 거리 (route.json에서 계산) */
+.g3-turn {
+  margin: 0 0 var(--sp-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 700;
+  color: var(--mint-text);
+}

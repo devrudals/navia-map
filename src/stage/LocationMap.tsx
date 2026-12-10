@@ -1,82 +1,73 @@
 import { Map as MapLibreMap, type GeoJSONSource } from 'maplibre-gl';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  METERS_PER_MIN,
+  ORIENT_MS,
+  ORIENT_START_OFFSET,
+  ROUTE_BOUNDS,
+  ROUTE_COORDS,
+  ROUTE_DEST_NAME,
+  ROUTE_ORIGIN_NAME,
+  ROUTE_TOTAL,
+  headingAt,
+  offsetPoint,
+  pathUntil,
+  pointAt,
+  segmentRange,
+  type LngLat,
+} from '../app/route';
 import { buildNabiaStyle, getCssToken } from '../components/OpenMap';
-import routeData from '../data/route.json';
 
 /**
- * 무대 왼쪽 '길 위' 패널: 걷는 사람이 지금 실제로 어디쯤인지 보여 주는 지도.
- * - 경로·거리는 route.json(Valhalla · OSM 보행 경로, 마두역 → 고양아람누리) 그대로.
- * - 안내 단계에 맞춰 사람 점이 경로를 따라 걸어간다(화면이 꺼져 있어도).
- * - 지도 타일(OpenFreeMap)을 못 받으면 같은 경로를 그린 그림으로 대신한다(오프라인 대비).
+ * 무대 왼쪽 '길 위 · 지금 위치': 걷는 사람이 실제 경로 위 어디쯤이고 어느 쪽을 보고 있는지.
+ * - 경로·거리는 route.json(Valhalla · OSM 보행 경로) 그대로.
+ * - 사람 점 앞의 부채꼴 = 지금 보고 있는 방향. 안내 시작 때 방향 맞추기와 같이 돈다.
+ * - 길을 벗어나면(이탈) 점이 경로 밖으로 나갔다가, 다시 안내를 받으면 돌아온다.
+ * - 지도 타일(OpenFreeMap)을 못 받으면 같은 경로를 그린 그림으로 대신한다.
  */
 
-type LngLat = [number, number];
+export type WalkPhase =
+  | { kind: 'hold' }
+  | { kind: 'orienting' }
+  | { kind: 'guiding'; step: number }
+  | { kind: 'offroute'; step: number }
+  | { kind: 'arrived' };
 
-export type WalkPhase = { kind: 'idle' } | { kind: 'guiding'; step: number } | { kind: 'arrived' };
-
-const COORDS = routeData.coordinates as LngLat[];
-
-function haversine(a: LngLat, b: LngLat): number {
-  const R = 6371000;
-  const toRad = (d: number) => (d * Math.PI) / 180;
-  const dLat = toRad(b[1] - a[1]);
-  const dLon = toRad(b[0] - a[0]);
-  const s =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(a[1])) * Math.cos(toRad(b[1])) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(s));
+interface WalkerPose {
+  dist: number;
+  offset: number;
+  heading: number;
 }
 
-// 누적 거리(m). 합계를 Valhalla 거리(distanceMeters)에 맞춘다.
-const RAW_CUM = COORDS.reduce<number[]>((acc, c, i) => {
-  acc.push(i === 0 ? 0 : acc[i - 1] + haversine(COORDS[i - 1], c));
-  return acc;
-}, []);
-const K = routeData.distanceMeters / RAW_CUM[RAW_CUM.length - 1];
-const CUM = RAW_CUM.map((d) => d * K);
-const TOTAL = CUM[CUM.length - 1];
-const METERS_PER_MIN = routeData.distanceMeters / routeData.durationMinutes;
+const OFFROUTE_METERS = 45;
 
-function nearestIndex(p: LngLat): number {
-  let best = 0;
-  let bestD = Infinity;
-  COORDS.forEach((c, i) => {
-    const d = haversine(c, p);
-    if (d < bestD) {
-      bestD = d;
-      best = i;
-    }
-  });
-  return best;
+function startPose(): WalkerPose {
+  return { dist: 0, offset: 0, heading: headingAt(0) + ORIENT_START_OFFSET };
 }
 
-/** 안내 단계 i가 시작되는 거리 */
-const STEP_START = (routeData.stepPoints as LngLat[]).map((p) => CUM[nearestIndex(p)]);
-
-function pointAt(d: number): LngLat {
-  const dd = Math.max(0, Math.min(TOTAL, d));
-  let i = 1;
-  while (i < CUM.length - 1 && CUM[i] < dd) i += 1;
-  const seg = CUM[i] - CUM[i - 1] || 1;
-  const t = (dd - CUM[i - 1]) / seg;
-  const a = COORDS[i - 1];
-  const b = COORDS[i];
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+function poseLngLat(p: WalkerPose): LngLat {
+  const base = pointAt(p.dist);
+  if (p.offset < 0.5) return base;
+  return offsetPoint(base, headingAt(p.dist) + 90, p.offset);
 }
 
-function pathUntil(d: number): LngLat[] {
-  const out: LngLat[] = [COORDS[0]];
-  for (let i = 1; i < COORDS.length && CUM[i] < d; i += 1) out.push(COORDS[i]);
-  out.push(pointAt(d));
-  return out;
+function cone(p: LngLat, heading: number): LngLat[] {
+  return [p, offsetPoint(p, heading - 26, 85), offsetPoint(p, heading + 26, 85), p];
 }
 
-/** 단계에 맞춰 걷는 거리(m)를 움직인다. 한 구간을 segSeconds 동안 걷고, 다음 안내 전까지 구간 끝 앞에서 기다린다. */
-function useWalker(phase: WalkPhase, segSeconds: number): number {
-  const [dist, setDist] = useState(0);
-  const distRef = useRef(0);
+/** 걷기 연출: 한 구간을 segSeconds 동안 걷고, 다음 안내 전까지 구간 끝 앞에서 기다린다. */
+function useWalker(phase: WalkPhase, resetKey: number, segSeconds: number): WalkerPose {
+  const [pose, setPose] = useState<WalkerPose>(startPose);
+  const ref = useRef(pose);
   const phaseRef = useRef(phase);
+  const orientStart = useRef<number | null>(null);
   phaseRef.current = phase;
+
+  useEffect(() => {
+    ref.current = startPose();
+    orientStart.current = null;
+    setPose(ref.current);
+  }, [resetKey]);
 
   useEffect(() => {
     let raf = 0;
@@ -85,21 +76,49 @@ function useWalker(phase: WalkPhase, segSeconds: number): number {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
       const ph = phaseRef.current;
-      let d = distRef.current;
-      if (ph.kind === 'idle') {
-        d = 0;
-      } else if (ph.kind === 'arrived') {
-        d = Math.min(TOTAL, d + Math.max(120, (TOTAL - d) * 1.5) * dt);
+      let { dist, offset, heading } = ref.current;
+
+      if (ph.kind === 'orienting') {
+        if (orientStart.current === null) orientStart.current = now;
+        const u = Math.min(1, (now - orientStart.current) / ORIENT_MS);
+        const eased = 1 - (1 - u) ** 3;
+        dist = 0;
+        offset = 0;
+        heading = headingAt(0) + ORIENT_START_OFFSET * (1 - eased);
       } else {
-        const start = STEP_START[ph.step] ?? 0;
-        const end = STEP_START[ph.step + 1] ?? TOTAL;
-        const target = start + (end - start) * 0.94;
-        if (d < start - 1) d = Math.min(start, d + Math.max(120, (start - d) * 2) * dt);
-        else if (d < target) d = Math.min(target, d + ((end - start) / segSeconds) * dt);
+        orientStart.current = null;
       }
-      if (Math.abs(d - distRef.current) > 0.05) {
-        distRef.current = d;
-        setDist(d);
+
+      if (ph.kind === 'guiding' || ph.kind === 'offroute') {
+        const [start, end] = segmentRange(ph.step);
+        const target = start + (end - start) * 0.94;
+        if (ph.kind === 'offroute') {
+          offset = Math.min(OFFROUTE_METERS, offset + 18 * dt);
+          heading = headingAt(dist) + 90;
+        } else if (offset > 0.5) {
+          offset = Math.max(0, offset - 22 * dt);
+          heading = headingAt(dist) - 90;
+        } else {
+          offset = 0;
+          if (dist < start - 1)
+            dist = Math.min(start, dist + Math.max(120, (start - dist) * 2) * dt);
+          else if (dist < target) dist = Math.min(target, dist + ((end - start) / segSeconds) * dt);
+          heading = headingAt(dist);
+        }
+      } else if (ph.kind === 'arrived') {
+        offset = 0;
+        dist = Math.min(ROUTE_TOTAL, dist + Math.max(120, (ROUTE_TOTAL - dist) * 1.5) * dt);
+        heading = headingAt(Math.min(dist, ROUTE_TOTAL - 2));
+      }
+
+      const prev = ref.current;
+      if (
+        Math.abs(dist - prev.dist) > 0.05 ||
+        Math.abs(offset - prev.offset) > 0.05 ||
+        Math.abs(heading - prev.heading) > 0.1
+      ) {
+        ref.current = { dist, offset, heading };
+        setPose(ref.current);
       }
       raf = requestAnimationFrame(tick);
     };
@@ -107,21 +126,23 @@ function useWalker(phase: WalkPhase, segSeconds: number): number {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  return dist;
+  return pose;
 }
 
 export interface LocationMapProps {
   phase: WalkPhase;
-  /** 경로 데이터가 있는 목적지인지 (지금은 고양아람누리만) */
+  /** 바뀌면 사람을 출발점(마두역)으로 되돌린다 — 처음부터·새 안내 시작 */
+  resetKey: number;
+  /** 경로 자료가 있는 목적지인지 (지금은 고양아람누리만) */
   hasRoute: boolean;
   segSeconds?: number;
 }
 
-export function LocationMap({ phase, hasRoute, segSeconds = 6.5 }: LocationMapProps) {
-  const dist = useWalker(hasRoute ? phase : { kind: 'idle' }, segSeconds);
+export function LocationMap({ phase, resetKey, hasRoute, segSeconds = 6.5 }: LocationMapProps) {
+  const pose = useWalker(hasRoute ? phase : { kind: 'hold' }, resetKey, segSeconds);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
-  const loadedRef = useRef(false);
+  const [loaded, setLoaded] = useState(false);
   const [fallback, setFallback] = useState(false);
 
   useEffect(() => {
@@ -134,7 +155,7 @@ export function LocationMap({ phase, hasRoute, segSeconds = 6.5 }: LocationMapPr
         style: buildNabiaStyle(),
         interactive: false,
         attributionControl: false,
-        bounds: routeData.bounds as [number, number, number, number],
+        bounds: ROUTE_BOUNDS,
         fitBoundsOptions: { padding: 56 },
       });
     } catch {
@@ -142,15 +163,16 @@ export function LocationMap({ phase, hasRoute, segSeconds = 6.5 }: LocationMapPr
       return undefined;
     }
     mapRef.current = map;
+    let ready = false;
     const timeout = window.setTimeout(() => {
-      if (!cancelled && !loadedRef.current) setFallback(true);
+      if (!cancelled && !ready) setFallback(true);
     }, 6000);
     map.on('error', () => {
-      if (!cancelled && !loadedRef.current) setFallback(true);
+      if (!cancelled && !ready) setFallback(true);
     });
     map.on('load', () => {
       if (cancelled) return;
-      loadedRef.current = true;
+      ready = true;
       window.clearTimeout(timeout);
       const text = getCssToken('--text');
       const card = getCssToken('--card');
@@ -159,7 +181,7 @@ export function LocationMap({ phase, hasRoute, segSeconds = 6.5 }: LocationMapPr
         data: {
           type: 'Feature',
           properties: {},
-          geometry: { type: 'LineString', coordinates: COORDS },
+          geometry: { type: 'LineString', coordinates: ROUTE_COORDS },
         },
       });
       map.addSource('walked', {
@@ -167,7 +189,7 @@ export function LocationMap({ phase, hasRoute, segSeconds = 6.5 }: LocationMapPr
         data: {
           type: 'Feature',
           properties: {},
-          geometry: { type: 'LineString', coordinates: [COORDS[0], COORDS[0]] },
+          geometry: { type: 'LineString', coordinates: [ROUTE_COORDS[0], ROUTE_COORDS[0]] },
         },
       });
       map.addSource('me', {
@@ -175,7 +197,15 @@ export function LocationMap({ phase, hasRoute, segSeconds = 6.5 }: LocationMapPr
         data: {
           type: 'Feature',
           properties: {},
-          geometry: { type: 'Point', coordinates: COORDS[0] },
+          geometry: { type: 'Point', coordinates: ROUTE_COORDS[0] },
+        },
+      });
+      map.addSource('cone', {
+        type: 'geojson',
+        data: {
+          type: 'Feature',
+          properties: {},
+          geometry: { type: 'Polygon', coordinates: [cone(ROUTE_COORDS[0], 0)] },
         },
       });
       map.addSource('ends', {
@@ -185,13 +215,13 @@ export function LocationMap({ phase, hasRoute, segSeconds = 6.5 }: LocationMapPr
           features: [
             {
               type: 'Feature',
-              properties: { label: routeData.origin.name },
-              geometry: { type: 'Point', coordinates: COORDS[0] },
+              properties: { label: ROUTE_ORIGIN_NAME },
+              geometry: { type: 'Point', coordinates: ROUTE_COORDS[0] },
             },
             {
               type: 'Feature',
-              properties: { label: routeData.destination.name },
-              geometry: { type: 'Point', coordinates: COORDS[COORDS.length - 1] },
+              properties: { label: ROUTE_DEST_NAME },
+              geometry: { type: 'Point', coordinates: ROUTE_COORDS[ROUTE_COORDS.length - 1] },
             },
           ],
         },
@@ -213,6 +243,12 @@ export function LocationMap({ phase, hasRoute, segSeconds = 6.5 }: LocationMapPr
         source: 'walked',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: { 'line-color': text, 'line-width': 7 },
+      });
+      map.addLayer({
+        id: 'cone',
+        type: 'fill',
+        source: 'cone',
+        paint: { 'fill-color': getCssToken('--orange'), 'fill-opacity': 0.28 },
       });
       map.addLayer({
         id: 'ends-dot',
@@ -239,16 +275,6 @@ export function LocationMap({ phase, hasRoute, segSeconds = 6.5 }: LocationMapPr
         paint: { 'text-color': text, 'text-halo-color': card, 'text-halo-width': 2 },
       });
       map.addLayer({
-        id: 'me-halo',
-        type: 'circle',
-        source: 'me',
-        paint: {
-          'circle-radius': 20,
-          'circle-color': getCssToken('--peach'),
-          'circle-opacity': 0.45,
-        },
-      });
-      map.addLayer({
         id: 'me-dot',
         type: 'circle',
         source: 'me',
@@ -259,60 +285,71 @@ export function LocationMap({ phase, hasRoute, segSeconds = 6.5 }: LocationMapPr
           'circle-stroke-width': 3,
         },
       });
+      setLoaded(true);
     });
     return () => {
       cancelled = true;
       window.clearTimeout(timeout);
       map.remove();
       mapRef.current = null;
-      loadedRef.current = false;
     };
   }, []);
 
-  // 걸은 길과 지금 위치 갱신
+  const me = poseLngLat(pose);
+
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !loadedRef.current) return;
+    if (!map || !loaded) return;
     (map.getSource('walked') as GeoJSONSource | undefined)?.setData({
       type: 'Feature',
       properties: {},
-      geometry: { type: 'LineString', coordinates: pathUntil(dist) },
+      geometry: { type: 'LineString', coordinates: pathUntil(pose.dist) },
     });
     (map.getSource('me') as GeoJSONSource | undefined)?.setData({
       type: 'Feature',
       properties: {},
-      geometry: { type: 'Point', coordinates: pointAt(dist) },
+      geometry: { type: 'Point', coordinates: me },
     });
-  }, [dist]);
+    (map.getSource('cone') as GeoJSONSource | undefined)?.setData({
+      type: 'Feature',
+      properties: {},
+      geometry: { type: 'Polygon', coordinates: [cone(me, pose.heading)] },
+    });
+  }, [loaded, me, pose]);
 
-  const remaining = Math.max(0, TOTAL - dist);
-  const status = !hasRoute
-    ? '경로 자료는 고양아람누리만 준비돼 있어요'
-    : phase.kind === 'idle'
-      ? `지금 ${routeData.origin.name} 앞 · 출발 전`
-      : remaining < 15
-        ? `${routeData.destination.name} 도착`
-        : `남은 길 약 ${Math.round(remaining / 10) * 10}m · 걸어서 약 ${Math.max(1, Math.ceil(remaining / METERS_PER_MIN))}분`;
+  const remaining = Math.max(0, ROUTE_TOTAL - pose.dist);
+  let status: string;
+  if (!hasRoute) status = '이 목적지의 경로 자료는 아직 없어요 · 지도는 고양아람누리 기준';
+  else if (phase.kind === 'orienting') status = '출발 전 · 가야 할 쪽으로 몸을 돌리는 중';
+  else if (phase.kind === 'offroute') status = '경로를 벗어났어요 · 다시 안내하는 중';
+  else if (pose.dist < 1) status = `지금 ${ROUTE_ORIGIN_NAME} 앞 · 출발 전`;
+  else if (remaining < 15) status = `${ROUTE_DEST_NAME} 도착`;
+  else
+    status = `남은 길 약 ${Math.round(remaining / 10) * 10}m · 걸어서 약 ${Math.max(
+      1,
+      Math.ceil(remaining / METERS_PER_MIN),
+    )}분`;
 
   return (
     <div className="location-map">
       <div className="location-map__canvas" ref={containerRef} hidden={fallback} />
-      {fallback ? <RouteSketch dist={dist} /> : null}
+      {fallback ? <RouteSketch pose={pose} /> : null}
       <p className="location-map__status">{status}</p>
       <p className="location-map__source">
-        경로: OpenStreetMap 보행 경로(Valhalla) · 지도 © OpenFreeMap · OSM
+        주황 부채꼴 = 지금 보고 있는 방향 · 경로: OpenStreetMap 보행 경로(Valhalla) · 지도 ©
+        OpenFreeMap · OSM
       </p>
     </div>
   );
 }
 
 /** 지도 타일 없이 같은 경로를 그린 그림 */
-function RouteSketch({ dist }: { dist: number }) {
+function RouteSketch({ pose }: { pose: WalkerPose }) {
   const W = 420;
   const H = 560;
   const pad = 48;
   const proj = useMemo(() => {
-    const [minLon, minLat, maxLon, maxLat] = routeData.bounds as number[];
+    const [minLon, minLat, maxLon, maxLat] = ROUTE_BOUNDS;
     const kx = Math.cos(((minLat + maxLat) / 2) * (Math.PI / 180));
     const spanX = (maxLon - minLon) * kx;
     const spanY = maxLat - minLat;
@@ -325,9 +362,10 @@ function RouteSketch({ dist }: { dist: number }) {
     ];
   }, []);
   const line = (pts: LngLat[]) => pts.map((p) => proj(p).join(',')).join(' ');
-  const [mx, my] = proj(pointAt(dist));
-  const [sx, sy] = proj(COORDS[0]);
-  const [ex, ey] = proj(COORDS[COORDS.length - 1]);
+  const me = poseLngLat(pose);
+  const [mx, my] = proj(me);
+  const [sx, sy] = proj(ROUTE_COORDS[0]);
+  const [ex, ey] = proj(ROUTE_COORDS[ROUTE_COORDS.length - 1]);
   return (
     <svg
       className="location-map__sketch"
@@ -335,17 +373,17 @@ function RouteSketch({ dist }: { dist: number }) {
       role="img"
       aria-label="지금 위치"
     >
-      <polyline points={line(COORDS)} className="location-map__route" />
-      <polyline points={line(pathUntil(dist))} className="location-map__walked" />
+      <polyline points={line(ROUTE_COORDS)} className="location-map__route" />
+      <polyline points={line(pathUntil(pose.dist))} className="location-map__walked" />
       <circle cx={sx} cy={sy} r={6} className="location-map__end" />
       <circle cx={ex} cy={ey} r={6} className="location-map__end" />
       <text x={sx + 12} y={sy + 5} className="location-map__label">
-        {routeData.origin.name}
+        {ROUTE_ORIGIN_NAME}
       </text>
       <text x={ex} y={ey - 14} textAnchor="middle" className="location-map__label">
-        {routeData.destination.name}
+        {ROUTE_DEST_NAME}
       </text>
-      <circle cx={mx} cy={my} r={20} className="location-map__halo" />
+      <polygon points={line(cone(me, pose.heading))} className="location-map__cone" />
       <circle cx={mx} cy={my} r={9} className="location-map__me" />
     </svg>
   );

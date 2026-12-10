@@ -50,6 +50,10 @@ export interface FlowState {
   warrantyRenewed: boolean;
   guideDestinationId: string;
   guideStep: number;
+  /** 길 안내 시작 때 방향 맞추기를 마쳤는지 */
+  oriented: boolean;
+  /** 안내 중 위 버튼(길 안내)을 눌러 '잘 가고 있어요' 확인을 요청한 횟수 */
+  confirmKey: number;
   visitedPlaces: VisitedPlace[];
   soundOn: boolean;
   soundBlocked: boolean;
@@ -78,6 +82,7 @@ export type FlowAction =
   | { type: 'SET_SCENARIO'; scenario: WarrantyScenario }
   | { type: 'SET_CHECK_MODE'; mode: CheckMode }
   | { type: 'START_GUIDE' }
+  | { type: 'SET_ORIENTED' }
   | { type: 'NEXT_STEP' }
   | { type: 'OFF_ROUTE' }
   | { type: 'RETURN_FROM_G4' }
@@ -128,6 +133,8 @@ export function createInitialState(search = ''): FlowState {
     warrantyRenewed: false,
     guideDestinationId: 'aramnuri',
     guideStep: validStep,
+    oriented: params.get('orient') !== '1',
+    confirmKey: 0,
     visitedPlaces: [...DEMO_VISITED_PLACES],
     soundOn: true,
     soundBlocked: false,
@@ -199,9 +206,10 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         return state;
       }
       if (state.screen === 'G3' && BUTTON_ROLES[action.position] === 'guide') {
+        // 안내 중 위 버튼: 잘 가고 있는지 확인하고 지금 할 일을 다시 들려준다
         return {
           ...state,
-          speechTrigger: state.speechTrigger + 1,
+          confirmKey: state.confirmKey + 1,
         };
       }
 
@@ -312,6 +320,15 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         history: [...state.history, state.screen],
         guideStep: 0,
         wingKey: 0,
+        oriented: false,
+      };
+    }
+
+    case 'SET_ORIENTED': {
+      return {
+        ...state,
+        oriented: true,
+        speechTrigger: state.speechTrigger + 1,
       };
     }
 
@@ -321,6 +338,9 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
           ...state,
           g1DemoTrigger: state.g1DemoTrigger + 1,
         };
+      }
+      if (state.screen === 'G3' && !state.oriented) {
+        return { ...state, oriented: true, speechTrigger: state.speechTrigger + 1 };
       }
       if (state.screen === 'KIT' || state.screen === 'G3') {
         if (state.guideStep < 3) {

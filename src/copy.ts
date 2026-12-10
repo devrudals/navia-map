@@ -93,6 +93,21 @@ export const COPY = {
       `${step} / ${total} · 남은 시간 ${min}분`,
     replayBtn: '다시 들려주세요',
     stopBtn: '그만 갈래요',
+    orientLabel: '출발 전 · 방향 맞추기',
+    orientTitle: '폰을 앞으로 들고 천천히 몸을 돌려 보세요',
+    orientHint: '화살표가 위를 가리키면 그쪽으로 출발해요',
+    orientAligned: '좋아요, 이쪽으로 출발해요',
+    orientAlignedSub: '지금 보고 있는 방향이 맞아요',
+    orientSpeak:
+      '출발 전에 방향을 맞출게요. 폰을 앞으로 들고, 화살표가 위를 가리킬 때까지 천천히 몸을 돌려 보세요.',
+    orientDoneSpeak: '좋아요. 지금 보고 있는 쪽으로 출발해요.',
+    confirmSpeak: (step: string) => `잘 가고 있어요. ${step}`,
+    segment: (turn: 'straight' | 'right' | 'left', meters: number) =>
+      turn === 'right'
+        ? `오른쪽으로 돈 뒤 약 ${meters}m`
+        : turn === 'left'
+          ? `왼쪽으로 돈 뒤 약 ${meters}m`
+          : `앞으로 곧장 약 ${meters}m`,
   },
   g4: {
     title: '괜찮아요, 다시 알려 드릴게요',
@@ -246,7 +261,7 @@ export const COPY = {
   },
   stage: {
     sceneCounter: (current: number, total: number) => `${current} / ${total}`,
-    keyLegend: 'P 자동 시연 · L 전원 · R 기기 떼기 · → 다음 안내 · 0 처음부터 · D 시연 패널',
+    keyLegend: '1–4 시나리오 · P 전체 · L 전원 · R 떼기 · → 다음 안내 · X 길 이탈 · 0 처음부터 · D 패널',
     disclaimer: '시뮬레이션 화면입니다 · 기기 시제품 전',
     onRoadTitle: '길 위 · 지금 위치',
     onRoadPlaceholder: '길 안내를 시작하면 마두역에서 고양아람누리까지 경로가 표시돼요',
@@ -277,11 +292,26 @@ export const COPY = {
     subtitleNeedDevice: '기기를 폰 뒤에 붙여야 나비아가 동작해요',
     autoRunning: '자동 시연 중 · P로 멈춤',
     autoIntro: '마두역 앞, 처음 가 보는 고양아람누리에 가려고 해요',
+    autoIntroSetup: '처음 산 나비아를 폰 케이스에 붙이고 등록해요',
+    autoSetupDone: '등록 끝 · 이제 버튼만 누르면 돼요',
+    autoWalkIntro: '걷는 중 · 잘 가고 있는지 궁금하면 상단 버튼을 눌러요',
+    autoOffRouteIntro: '길을 잘못 들면 어떻게 될까요',
+    autoScreenOffTry: '화면이 꺼진 채로 버튼을 누르면 폰이 읽지 못해요',
+    autoAsIntro: '기기가 반응하지 않을 때 · 앱에서 고장 접수',
+    autoAsCheck: '기기 버튼을 눌러 점검해요',
+    autoAsEnd: '새 기기가 오면 붙여서 다시 등록해요',
+    subtitleOffRouteHint: '길 이탈(X)은 방향을 맞춘 뒤 안내 중에만 볼 수 있어요',
+    scenarioTitle: '시나리오 자동 시연',
+    scenarioHint: 'D로 숨기기',
+    scenarioStop: '진행 중 · 누르면 멈춤',
+    scenarioAll: '전체 이어 보기 (P)',
+    scenarioStopAll: '전체 시연 멈춤',
+    scenarioReset: '처음부터 (0)',
     autoAttach: '먼저 나비아를 폰 케이스 뒤에 붙여요',
     autoGuide: '상단 버튼을 누르고 가고 싶은 곳을 말해요',
     autoScreenOff: '목적지를 정했으니 화면을 끄고 걸어요',
     autoNearby: '도착한 뒤 하단 버튼으로 주변 장소를 둘러봐요',
-    autoEnd: '기기를 떼면 나비아 연결이 끊겨요 · 다시 보려면 P',
+    autoEnd: '시연 끝 · 다른 시나리오를 골라 보세요',
     powerButtonLabel: '전원',
     powerKeyHint: '전원 (L)',
     lockTime: '오전 10:00',

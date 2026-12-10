@@ -975,9 +975,9 @@
   stroke-width: 4px;
 }
 
-.location-map__halo {
-  fill: var(--peach);
-  opacity: 0.45;
+.location-map__cone {
+  fill: var(--orange);
+  opacity: 0.28;
 }
 
 .location-map__me {
@@ -1013,4 +1013,148 @@
   background-color: var(--text);
   border-radius: 999px;
   padding: 2px 14px;
+}
+
+/* 시나리오 자동 시연 패널 (오른쪽 위) */
+.scenario-panel {
+  position: absolute;
+  left: 1556px;
+  top: 82px;
+  width: 308px;
+  padding: 16px 14px 14px;
+  border-radius: 22px;
+  background-color: var(--stage-frost);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px var(--stage-shadow);
+  pointer-events: auto;
+  z-index: 25;
+}
+
+.scenario-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 4px 10px;
+}
+
+.scenario-panel__title {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.scenario-panel__hint {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.scenario-panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.scenario-panel__item {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background-color: var(--card);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.scenario-panel__item:hover {
+  border-color: var(--line);
+}
+
+.scenario-panel__item.is-active {
+  border-color: var(--mint-strong);
+  background-color: var(--mint);
+}
+
+.scenario-panel__num {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--text);
+  color: var(--on-dark);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.scenario-panel__text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.scenario-panel__secs {
+  float: right;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.scenario-panel__name {
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.scenario-panel__desc {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+.scenario-panel__foot {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.scenario-panel__all,
+.scenario-panel__reset {
+  flex: 1;
+  min-height: 40px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scenario-panel__all {
+  border: 0;
+  background-color: var(--text);
+  color: var(--on-dark);
+}
+
+.scenario-panel__all.is-active {
+  background-color: var(--deep);
+}
+
+.scenario-panel__reset {
+  border: 1px solid var(--line);
+  background-color: var(--card);
+  color: var(--text);
 }
