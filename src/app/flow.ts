@@ -106,7 +106,7 @@ function getInitialScreenFromSearch(search: string): ScreenId {
   if (b === 'bottom') return BUTTON_ROLES.bottom === 'nearby' ? 'N1' : 'G1';
   if (params.get('open') === 'app') return 'H1';
   if (params.get('kit') === '1') return 'KIT';
-  return 'H1';
+  return 'S1';
 }
 
 export function createInitialState(search = ''): FlowState {
@@ -487,7 +487,7 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
       const base = createInitialState('');
       return {
         ...base,
-        screen: action.initialScreen ?? 'H1',
+        screen: action.initialScreen ?? 'S1',
       };
     }
 
