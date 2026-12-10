@@ -38,7 +38,6 @@ export function A5({ state, dispatch, onLongPressLogo }: A5Props) {
           description={COPY.a5.bankDesc}
           onClick={() => dispatch({ type: 'NAVIGATE', to: 'A6' })}
         />
-        <p className="a5-no-cash">{COPY.a5.noCashNote}</p>
       </div>
 
       <div className="screen-actions">

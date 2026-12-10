@@ -6,6 +6,7 @@ import { DEMO_NEARBY_PLACES } from '../demo';
 import { Button } from '../components/Button';
 import { ChoiceRow } from '../components/ChoiceRow';
 import { TopBar } from '../components/TopBar';
+import './N1.css';
 
 export interface N1Props {
   state: FlowState;
@@ -25,7 +26,7 @@ export function N1({ state, dispatch, onLongPressLogo }: N1Props) {
   }, [dispatch, state.soundOn]);
 
   return (
-    <div className="screen">
+    <div className="screen n1-screen">
       <TopBar
         onBack={state.history.length > 0 ? () => dispatch({ type: 'BACK' }) : undefined}
         onLongPressLogo={onLongPressLogo}
@@ -38,6 +39,7 @@ export function N1({ state, dispatch, onLongPressLogo }: N1Props) {
       />
 
       <h1 className="screen-title">{COPY.n1.title}</h1>
+      <p className="small-note n1-hint">{COPY.n1.choiceHint}</p>
 
       <div className="screen-body">
         {DEMO_NEARBY_PLACES.map((place) => (
@@ -57,7 +59,7 @@ export function N1({ state, dispatch, onLongPressLogo }: N1Props) {
       <div className="screen-actions">
         <Button
           variant="secondary"
-          onClick={() => dispatch({ type: 'SHOW_TOAST', message: COPY.n1.moreToast })}
+          onClick={() => dispatch({ type: 'NAVIGATE', to: 'G1' })}
         >
           {COPY.n1.moreBtn}
         </Button>

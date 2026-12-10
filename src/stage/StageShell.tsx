@@ -584,7 +584,7 @@ export function StageShell({
       await beat(5400);
     };
 
-    // ④ 고장 났을 때: 점검 → 무료 교체 → 우체통 반송 → 진행 확인
+    // ④ 고장 났을 때: 점검 → 무료 교체 → 방문 수거 → 진행 확인
     const asPart = async () => {
       await say(COPY.stage.autoAsIntro);
       await beat(2600);

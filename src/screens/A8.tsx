@@ -13,7 +13,9 @@ export interface A8Props {
 }
 
 export function A8({ state, dispatch, onLongPressLogo }: A8Props) {
-  const steps = state.asReason === 'lost' ? DEMO_AS.lostSteps : DEMO_AS.normalSteps;
+  const lost = state.asReason === 'lost';
+  const steps = lost ? DEMO_AS.lostSteps : DEMO_AS.normalSteps;
+  const arrived = state.asStep >= steps.length - 1;
 
   return (
     <div className="screen">
@@ -26,16 +28,23 @@ export function A8({ state, dispatch, onLongPressLogo }: A8Props) {
         onLongPressLogo={onLongPressLogo}
       />
 
-      <h1 className="screen-title">{COPY.a8.title}</h1>
+      <h1 className="screen-title">{COPY.a8.title(state.asStep, lost)}</h1>
 
       <div className="screen-body">
         <StepTracker steps={steps} currentIndex={state.asStep} />
+        {!arrived ? <p className="small-note">{COPY.a8.nextNote}</p> : null}
       </div>
 
       <div className="screen-actions">
-        <Button variant="primary" onClick={() => dispatch({ type: 'ENTER_A9' })}>
-          {COPY.a8.receivedBtn}
-        </Button>
+        {arrived ? (
+          <Button variant="primary" onClick={() => dispatch({ type: 'ENTER_A9' })}>
+            {COPY.a8.receivedBtn}
+          </Button>
+        ) : (
+          <Button variant="secondary" onClick={() => dispatch({ type: 'OPEN_APP_ICON' })}>
+            {COPY.a8.homeBtn}
+          </Button>
+        )}
         <CallLink onCall={() => dispatch({ type: 'SHOW_TOAST', message: COPY.common.callToast })} />
       </div>
     </div>

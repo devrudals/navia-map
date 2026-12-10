@@ -38,7 +38,7 @@ export const SCENARIOS: ScenarioDef[] = [
     desc: '확인 버튼 → 길 이탈 → 화면 꺼짐',
     secs: 50,
   },
-  { kind: 'as', title: '고장 났을 때', desc: '점검 → 무료 교체 → 우체통 반송', secs: 30 },
+  { kind: 'as', title: '고장 났을 때', desc: '점검 → 무료 교체 → 방문 수거', secs: 30 },
 ];
 
 export interface ScenarioPanelProps {

@@ -14,14 +14,14 @@ export interface H1Props {
 
 export function H1({ state, dispatch, onLongPressLogo }: H1Props) {
   const isFree = state.scenario === 'warranty_in' || state.warrantyRenewed;
-  const warrantyDate = getWarrantyEndLabel(state.scenario, state.warrantyRenewed, state.asReason);
+  const warrantyDate = getWarrantyEndLabel(state.scenario);
 
   return (
     <div className="screen h1-screen">
       <TopBar showLogo onLongPressLogo={onLongPressLogo} />
 
       <h1 className="screen-title">{COPY.h1.title}</h1>
-      <p className="small-note h1-hint">{COPY.h1.buttonHintTop(BUTTON_ROLES.top)}</p>
+      <p className="small-note h1-hint">{COPY.h1.buttonHint}</p>
 
       <div className="screen-body">
         {state.asActive ? (
@@ -32,34 +32,19 @@ export function H1({ state, dispatch, onLongPressLogo }: H1Props) {
           />
         ) : null}
 
-        <section className="h1-section">
-          <h2 className="h1-section__title">{COPY.h1.sectionButtons}</h2>
-          <div className="h1-rows">
-            <div className="h1-row">
-              <span className="h1-row__name">{COPY.h1.topButtonLabel(BUTTON_ROLES.top)}</span>
-              <span className="h1-row__status">{COPY.h1.statusNormal}</span>
+        <section className="h1-section h1-section--start" aria-labelledby="h1-start-title">
+          <h2 id="h1-start-title" className="h1-section__title">{COPY.h1.sectionButtons}</h2>
+          <div className="h1-roles">
+            <div className="h1-role">
+              <span className="h1-role__position">{COPY.h1.topPosition}</span>
+              <span className="h1-role__action">{COPY.h1.topAction(BUTTON_ROLES.top)}</span>
             </div>
-            <div className="h1-row">
-              <span className="h1-row__name">{COPY.h1.bottomButtonLabel(BUTTON_ROLES.bottom)}</span>
-              <span className="h1-row__status">{COPY.h1.statusNormal}</span>
+            <div className="h1-role">
+              <span className="h1-role__position">{COPY.h1.bottomPosition}</span>
+              <span className="h1-role__action">{COPY.h1.bottomAction(BUTTON_ROLES.bottom)}</span>
             </div>
           </div>
-          <p className="small-note">{COPY.h1.lastPressed(DEMO_DEVICE.lastPressed)}</p>
-        </section>
-
-        <section className="h1-section">
-          <h2 className="h1-section__title">{COPY.h1.sectionWarranty}</h2>
-          <div className="h1-warranty">
-            {isFree ? (
-              <p className="h1-warranty__main">{COPY.h1.warrantyIn(warrantyDate)}</p>
-            ) : (
-              <>
-                <p className="h1-warranty__expired">{COPY.h1.warrantyOut(warrantyDate)}</p>
-                <p className="h1-warranty__sub">{COPY.h1.warrantyOutSub}</p>
-              </>
-            )}
-            <p className="small-note">{COPY.h1.serialLabel(DEMO_DEVICE.serial)}</p>
-          </div>
+          <p className="small-note h1-device-status">{COPY.h1.deviceStatus(DEMO_DEVICE.lastPressed)}</p>
         </section>
 
         <section className="h1-section">
@@ -73,6 +58,17 @@ export function H1({ state, dispatch, onLongPressLogo }: H1Props) {
             ))}
           </ul>
           <p className="small-note">{COPY.h1.localOnlyNote}</p>
+        </section>
+
+        <section className="h1-section h1-section--device">
+          <h2 className="h1-section__title">{COPY.h1.sectionWarranty}</h2>
+          <p className={isFree ? 'h1-warranty__main' : 'h1-warranty__expired'}>
+            {state.warrantyRenewed
+              ? COPY.h1.warrantyRenewed
+              : isFree ? COPY.h1.warrantyIn(warrantyDate) : COPY.h1.warrantyOut(warrantyDate)}
+          </p>
+          {!isFree ? <p className="small-note">{COPY.h1.warrantyOutSub}</p> : null}
+          <p className="small-note">{COPY.h1.serialLabel(DEMO_DEVICE.serial)}</p>
         </section>
       </div>
 

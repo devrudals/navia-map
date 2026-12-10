@@ -1,7 +1,6 @@
 import { Check } from 'lucide-react';
 import type { FlowAction, FlowState } from '../app/flow';
 import { COPY } from '../copy';
-import { DEMO_AS } from '../demo';
 import { Button } from '../components/Button';
 import { CallLink } from '../components/CallLink';
 import { DeviceBack } from '../components/DeviceBack';
@@ -15,9 +14,6 @@ export interface A9Props {
 }
 
 export function A9({ state, dispatch, onLongPressLogo }: A9Props) {
-  const renewedDate =
-    state.asReason === 'lost' ? DEMO_AS.renewedWarrantyLost : DEMO_AS.renewedWarrantyNormal;
-
   if (!state.a9Registered) {
     return (
       <div className="screen a9-screen">
@@ -49,7 +45,7 @@ export function A9({ state, dispatch, onLongPressLogo }: A9Props) {
           <Check size={36} strokeWidth={2} />
         </div>
         <h1 className="screen-title">{COPY.a9.doneTitle}</h1>
-        <p className="a9-renewed">{COPY.a9.renewedLine(renewedDate)}</p>
+        <p className="a9-renewed">{COPY.a9.renewedLine}</p>
         <p className="small-note">{COPY.a9.letterNote}</p>
       </div>
 

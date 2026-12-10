@@ -26,6 +26,7 @@ export interface G3Props {
 export function G3({ state, dispatch, onLongPressLogo }: G3Props) {
   const dest = getDestinationById(state.guideDestinationId);
   const stepText = dest.steps[state.guideStep] ?? dest.steps[0];
+  const visualStep = dest.visualSteps[state.guideStep] ?? dest.visualSteps[0];
   const remainingMin = dest.remainingMinutes[state.guideStep] ?? 1;
   const realRoute = hasRealRoute(dest.id);
   const orienting = !state.oriented;
@@ -156,14 +157,15 @@ export function G3({ state, dispatch, onLongPressLogo }: G3Props) {
             <WingMoment visible={wingVisible} triggerKey={state.wingKey} />
           </div>
 
+          <p className="g3-action-label">{COPY.g3.actionLabel}</p>
+          <p className="g3-step">{visualStep.action}</p>
+          <p className="g3-landmark">{visualStep.landmark}</p>
           {realRoute ? (
             <p className="g3-turn">
-              <TurnIcon size={30} strokeWidth={2.4} aria-hidden="true" />
+              <TurnIcon size={26} strokeWidth={2.4} aria-hidden="true" />
               <span>{COPY.g3.segment(turn, segmentMeters(state.guideStep))}</span>
             </p>
           ) : null}
-
-          <p className="g3-step">{stepText}</p>
         </>
       )}
 
@@ -173,13 +175,12 @@ export function G3({ state, dispatch, onLongPressLogo }: G3Props) {
           <span>{COPY.g3.replayBtn}</span>
         </Button>
 
-        {orienting ? null : (
-          <OpenMap
-            stepIndex={state.guideStep}
-            destinationName={dest.name}
-            useRealRoute={realRoute}
-          />
-        )}
+        {orienting ? null : realRoute ? (
+          <div className="g3-map-section">
+            <p>{COPY.g3.mapLabel}</p>
+            <OpenMap stepIndex={state.guideStep} destinationName={dest.name} useRealRoute />
+          </div>
+        ) : null}
 
         <Button
           variant="text"

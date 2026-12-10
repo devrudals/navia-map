@@ -39,12 +39,21 @@ export const COPY = {
   },
   s4: {
     title: '등록이 끝났어요',
+    nextHint: '폰 뒤 버튼 두 개로 이렇게 시작해요',
     warrantyLine: (date: string) => `고장 나면 ${date}까지 무료로 바꿔 드려요`,
     serialLine: (serial: string) => `기기 번호 ${serial}`,
-    doneBtn: '확인',
+    doneBtn: '내 나비아 보기',
   },
   h1: {
     title: '오늘은 어디로 떠나볼까요?',
+    buttonHint: '폰 뒤에 붙인 버튼을 누르면 시작해요',
+    topPosition: '위 버튼',
+    bottomPosition: '아래 버튼',
+    topAction: (role: ButtonRole) =>
+      role === 'guide' ? '가고 싶은 곳 길 안내' : '근처 가볼 만한 곳 찾기',
+    bottomAction: (role: ButtonRole) =>
+      role === 'nearby' ? '근처 가볼 만한 곳 찾기' : '가고 싶은 곳 길 안내',
+    deviceStatus: (time: string) => `두 버튼 정상 · 마지막 사용 ${time}`,
     buttonHintTop: (role: ButtonRole) =>
       role === 'guide'
         ? '폰 뒤 위 버튼으로 바로 시작해요'
@@ -53,9 +62,9 @@ export const COPY = {
       role === 'nearby'
         ? '아래 버튼은 근처 가볼 만한 곳이에요'
         : '아래 버튼은 길 안내예요',
-    activeAsTitle: '새 기기가 가고 있어요',
-    activeAsDesc: '진행 상황을 확인해요',
-    sectionButtons: '버튼 상태',
+    activeAsTitle: '교체가 진행 중이에요',
+    activeAsDesc: '지금 어디까지 왔는지 확인해요',
+    sectionButtons: '이렇게 사용해요',
     topButtonLabel: (role: ButtonRole) =>
       role === 'guide' ? '위 버튼 · 길 안내' : '위 버튼 · 주변 추천',
     bottomButtonLabel: (role: ButtonRole) =>
@@ -64,6 +73,7 @@ export const COPY = {
     lastPressed: (time: string) => `마지막으로 눌린 때 · ${time}`,
     sectionWarranty: '무료 교체 기한',
     warrantyIn: (date: string) => `${date}까지 무료로 바꿔 드려요`,
+    warrantyRenewed: '새 기기를 받은 날부터 1년간 무료로 바꿔 드려요',
     warrantyOut: (date: string) => `무료 교체 기간이 ${date}에 끝났어요`,
     warrantyOutSub: '고장 나면 9,900원에 새 기기로',
     serialLabel: (serial: string) => `기기 번호 ${serial}`,
@@ -85,10 +95,14 @@ export const COPY = {
     speakPrompt: (destWithParticle: string, duration: string, distance: string) =>
       `${destWithParticle} 갈까요? ${duration}, ${distance}예요.`,
     startNote: (homeShort: string) => `출발 · ${homeShort}`,
+    overviewTitle: '출발 전에 살펴봐요',
+    firstStep: (step: string) => `처음에는 ${step}`,
     goBtn: '네, 가요',
     otherBtn: '다른 곳이에요',
   },
   g3: {
+    actionLabel: '지금 할 일',
+    mapLabel: '현재 위치와 남은 길',
     progress: (step: number, total: number, min: number) =>
       `${step} / ${total} · 남은 시간 ${min}분`,
     replayBtn: '다시 들려주세요',
@@ -126,9 +140,10 @@ export const COPY = {
   },
   n1: {
     title: '지금 걸어서 가볼 만한 곳이에요',
+    choiceHint: '가고 싶은 곳을 누르면 길을 안내해 드려요',
     speakPrompt: (names: string[]) =>
       `지금 걸어서 가볼 만한 곳 두 곳이에요. ${names.join(', ')} 중에서 골라 보세요.`,
-    moreBtn: '다른 곳도 볼래요',
+    moreBtn: '다른 곳 말로 찾기',
     moreToast: '다른 추천 장소 보기로 넘어가요 · 프로토타입',
   },
   a1: {
@@ -159,6 +174,7 @@ export const COPY = {
     freeTitle: '무료로 바꿔 드려요',
     paidTitle: '9,900원에 새 기기로 바꿔 드려요',
     reasonFree: (date: string) => `${date}까지 무료 교체 기간이에요`,
+    reasonRenewed: '새 기기를 받은 날부터 1년간 무료 교체 기간이에요',
     reasonExpired: (date: string) =>
       `무료 교체 기간(${date})이 지났어요 · 새 기기 값의 절반이에요`,
     reasonBroken:
@@ -176,7 +192,6 @@ export const COPY = {
     naverToast: '네이버페이로 넘어가요 · 프로토타입',
     bankTitle: '계좌로 보내기',
     bankDesc: '안내 계좌로 9,900원 입금',
-    noCashNote: '봉투에 현금은 넣지 마세요',
   },
   a6: {
     title: '계좌로 보내 주세요',
@@ -188,25 +203,27 @@ export const COPY = {
     sentBtn: '보냈어요',
   },
   a7: {
-    title: '받으신 봉투에 넣어 우체통에 넣어 주세요',
-    postageTag: '요금수취인부담',
-    envelopeSteps: ['① 전화', '② 넣기', '③ 우체통'],
-    warrantyInLine: (date: string) => `무료 교체 기한 · ${date}까지`,
-    warrantyOutLine: (date: string) => `무료 교체 기간 만료 (${date})`,
-    noStampNote: '우표는 필요 없어요',
-    postedBtn: '넣었어요',
-    noEnvelopeBtn: '봉투가 없어요',
-    pickupToast: '방문 택배 신청으로 넘어가요 · 프로토타입',
+    title: '기기를 포장해 문 앞에 놓아 주세요',
+    pickupIntro: '교체 접수와 방문 수거를 신청했어요',
+    pickupDetail: '기기를 포장해 문 앞에 두시면 택배 기사님이 수거해요',
+    addressLabel: '수거할 주소',
+    pickupSteps: ['① 기기 포장', '② 문 앞에 두기', '③ 수거 확인'],
+    postedBtn: '문 앞에 두었어요',
   },
   a8: {
-    title: '새 기기가 가고 있어요',
+    title: (step: number, lost: boolean) =>
+      step >= (lost ? 2 : 3) ? '새 기기가 도착했어요' :
+      step >= (lost ? 1 : 2) ? '새 기기가 가고 있어요' :
+      step >= 1 ? '수거를 기다리고 있어요' : '교체를 접수했어요',
+    nextNote: '진행 상황은 이 화면에서 다시 확인할 수 있어요',
+    homeBtn: '내 나비아로 돌아가기',
     receivedBtn: '새 기기 받았어요',
   },
   a9: {
     waitTitle: '새 기기를 붙이고 위 버튼을 눌러 주세요',
     waitHint: '그림 속 위 버튼이나 시연 조절판으로 눌러 보세요',
     doneTitle: '다시 1년 무료예요',
-    renewedLine: (date: string) => `${date}까지 무료로 바꿔 드려요`,
+    renewedLine: '새 기기를 받은 날부터 1년간 무료로 바꿔 드려요',
     letterNote: '함께 보낸 손편지도 읽어 보세요',
     doneBtn: '확인',
   },

@@ -22,13 +22,35 @@
 }
 
 .g3-step {
-  margin: 0 0 var(--sp-3);
+  margin: 0 0 var(--sp-2);
   font-size: var(--fs-step);
   line-height: var(--lh-step);
   font-weight: 700;
   color: var(--text);
   letter-spacing: -0.02em;
   word-break: keep-all;
+}
+
+.g3-action-label {
+  margin: 0 0 var(--sp-2);
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+}
+
+.g3-landmark {
+  margin: 0 0 var(--sp-3);
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  word-break: keep-all;
+}
+
+.g3-map-section > p {
+  margin: 0 0 var(--sp-2);
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
 }
 
 .g3-controls {
@@ -84,8 +106,8 @@
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
-  font-weight: 700;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 600;
   color: var(--mint-text);
 }

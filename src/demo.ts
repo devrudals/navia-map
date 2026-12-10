@@ -15,6 +15,7 @@ export interface GuideDestination {
   distanceLabel: string;
   totalMinutes: number;
   steps: string[];
+  visualSteps: { action: string; landmark: string }[];
   remainingMinutes: number[];
 }
 
@@ -81,6 +82,12 @@ export const DEFAULT_DESTINATION: GuideDestination = {
     '산책길을 따라 걷다 갈림길에서 오른쪽으로 이어 가세요',
     '오른쪽으로 돌아 왼편에 고양아람누리가 보이면 다 왔어요',
   ],
+  visualSteps: [
+    { action: '정발산역 쪽으로 곧장 가세요', landmark: '마두역에서 중앙로를 따라가요' },
+    { action: '오른쪽으로 건너세요', landmark: '정발산역 앞에서 공원 산책길로 들어가요' },
+    { action: '갈림길에서 오른쪽 길로 가세요', landmark: '산책길을 따라가요' },
+    { action: '오른쪽으로 돌아가세요', landmark: '왼편에 고양아람누리가 보여요' },
+  ],
   remainingMinutes: [realDuration, Math.max(2, Math.round(realDuration * 0.45)), 4, 1],
 };
 
@@ -103,6 +110,12 @@ export const DEMO_NEARBY_PLACES: NearbyPlace[] = [
         '오른쪽 흙길 입구가 보이면 곧장 들어가세요',
         '쉼터 벤치가 보이면 다 왔어요',
       ],
+      visualSteps: [
+        { action: '정발산 쪽으로 가세요', landmark: '마두역 4번 출구 쪽에서 출발해요' },
+        { action: '나무가 많은 쪽으로 건너세요', landmark: '작은 사거리에서 길을 건너요' },
+        { action: '오른쪽 흙길로 들어가세요', landmark: '입구가 보이면 곧장 가요' },
+        { action: '쉼터 벤치까지 가세요', landmark: '벤치가 보이면 다 왔어요' },
+      ],
       remainingMinutes: [7, 5, 3, 1],
     },
   },
@@ -119,6 +132,7 @@ export const DEMO_NEARBY_PLACES: NearbyPlace[] = [
       distanceLabel: realDistanceLabel,
       totalMinutes: realDuration,
       steps: DEFAULT_DESTINATION.steps,
+      visualSteps: DEFAULT_DESTINATION.visualSteps,
       remainingMinutes: DEFAULT_DESTINATION.remainingMinutes,
     },
   },
@@ -135,17 +149,15 @@ export const DEMO_SUPPORT = {
 export const DEMO_AS = {
   normalSteps: [
     { label: '교체 접수', date: '5월 20일(목)' },
-    { label: '우체통에 넣기', date: '5월 21일(금)' },
-    { label: '회사 도착 · 새 기기 발송', date: '5월 24일(월)' },
-    { label: '새 기기 도착', date: '5월 26일(수)' },
+    { label: '방문 수거', date: '방문 일정 안내 예정' },
+    { label: '회사 도착 · 새 기기 발송', date: '수거 후 안내 예정' },
+    { label: '새 기기 도착', date: '발송 후 안내 예정' },
   ] satisfies AsStepItem[],
   lostSteps: [
     { label: '접수 · 결제 완료', date: '5월 20일(목)' },
     { label: '새 기기 발송', date: '5월 21일(금)' },
     { label: '새 기기 도착', date: '5월 24일(월)' },
   ] satisfies AsStepItem[],
-  renewedWarrantyNormal: '2028년 5월 25일',
-  renewedWarrantyLost: '2028년 5월 23일',
 };
 
 export function getDestinationById(id: string): GuideDestination {
@@ -155,11 +167,6 @@ export function getDestinationById(id: string): GuideDestination {
 
 export function getWarrantyEndLabel(
   scenario: 'warranty_in' | 'warranty_out',
-  renewed: boolean,
-  asReason: 'no_response' | 'broken' | 'lost',
 ): string {
-  if (renewed) {
-    return asReason === 'lost' ? DEMO_AS.renewedWarrantyLost : DEMO_AS.renewedWarrantyNormal;
-  }
   return scenario === 'warranty_in' ? DEMO_DEVICE.warrantyEndIn : DEMO_DEVICE.warrantyEndOut;
 }

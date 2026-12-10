@@ -1,11 +1,14 @@
 import { useEffect } from 'react';
 import type { FlowAction, FlowState } from '../app/flow';
 import { speak, stopSpeech } from '../app/speech';
+import { hasRealRoute } from '../app/route';
 import { COPY } from '../copy';
 import { DEMO_USER, getDestinationById } from '../demo';
 import { Button } from '../components/Button';
 import { InfoPanel } from '../components/InfoPanel';
+import { OpenMap } from '../components/OpenMap';
 import { TopBar } from '../components/TopBar';
+import './G2.css';
 
 export interface G2Props {
   state: FlowState;
@@ -35,7 +38,7 @@ export function G2({ state, dispatch, onLongPressLogo }: G2Props) {
   };
 
   return (
-    <div className="screen">
+    <div className="screen g2-screen">
       <TopBar
         onBack={() => dispatch({ type: 'BACK' })}
         onLongPressLogo={onLongPressLogo}
@@ -55,6 +58,13 @@ export function G2({ state, dispatch, onLongPressLogo }: G2Props) {
           value={`${dest.durationLabel} · ${dest.distanceLabel}`}
           note={COPY.g2.startNote(DEMO_USER.homeShort)}
         />
+        <div className="g2-overview">
+          <h2>{COPY.g2.overviewTitle}</h2>
+          <p>{COPY.g2.firstStep(dest.steps[0])}</p>
+          {hasRealRoute(dest.id) ? (
+            <OpenMap stepIndex={0} destinationName={dest.name} useRealRoute />
+          ) : null}
+        </div>
       </div>
 
       <div className="screen-actions">

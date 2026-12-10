@@ -22,7 +22,9 @@ export function A4({ state, dispatch, onLongPressLogo }: A4Props) {
       : state.asReason === 'lost'
         ? COPY.a4.reasonLost
         : isInWarranty
-          ? COPY.a4.reasonFree(DEMO_DEVICE.warrantyEndIn)
+          ? state.warrantyRenewed
+            ? COPY.a4.reasonRenewed
+            : COPY.a4.reasonFree(DEMO_DEVICE.warrantyEndIn)
           : COPY.a4.reasonExpired(DEMO_DEVICE.warrantyEndOut);
 
   return (

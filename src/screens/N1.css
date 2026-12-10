@@ -1,0 +1,25 @@
+.n1-hint {
+  margin-bottom: var(--sp-4);
+}
+
+.n1-screen .screen-body {
+  gap: var(--sp-3);
+}
+
+.n1-screen .choice-row {
+  min-height: 112px;
+  align-items: flex-start;
+}
+
+.n1-screen .choice-row__head {
+  flex-direction: column;
+  gap: 0;
+}
+
+.n1-screen .choice-row__title {
+  font-weight: 700;
+}
+
+.n1-screen .choice-row__desc {
+  color: var(--text);
+}

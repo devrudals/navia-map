@@ -140,6 +140,7 @@ export function OpenMap({ stepIndex, destinationName, useRealRoute = true }: Ope
   const mapRef = useRef<MapLibreMap | null>(null);
   const loadedRef = useRef(false);
   const [fallback, setFallback] = useState(!useRealRoute);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (!useRealRoute) {
@@ -147,6 +148,7 @@ export function OpenMap({ stepIndex, destinationName, useRealRoute = true }: Ope
       return;
     }
     setFallback(false);
+    setReady(false);
   }, [useRealRoute]);
 
   useEffect(() => {
@@ -294,6 +296,7 @@ export function OpenMap({ stepIndex, destinationName, useRealRoute = true }: Ope
         ],
         { padding: { top: 28, bottom: 24, left: 28, right: 28 }, animate: false },
       );
+      setReady(true);
     });
 
     return () => {
@@ -323,9 +326,10 @@ export function OpenMap({ stepIndex, destinationName, useRealRoute = true }: Ope
 
   return (
     <div className="open-map">
+      {!ready ? <MiniMap stepIndex={stepIndex} destinationName={destinationName} /> : null}
       <div
         ref={containerRef}
-        className="open-map__canvas"
+        className={`open-map__canvas${ready ? '' : ' open-map__canvas--loading'}`}
         role="img"
         aria-label={`현재 ${stepIndex + 1}단계 이동 중, 목적지 ${destinationName}`}
       />
