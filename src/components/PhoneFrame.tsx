@@ -32,14 +32,13 @@ export function PhoneFrame({
 
   return (
     <div className={shellClass}>
+      {!captureMode ? <DemoPanel state={state} dispatch={dispatch} variant="sidebar" /> : null}
       <div className="phone-frame">
         <main className="phone-viewport">
           {children}
           <Toast message={state.toast} onDismiss={() => dispatch({ type: 'CLEAR_TOAST' })} />
         </main>
       </div>
-
-      {!captureMode ? <DemoPanel state={state} dispatch={dispatch} variant="sidebar" /> : null}
 
       {!captureMode && sheetOpen ? (
         <DemoPanel state={state} dispatch={dispatch} variant="sheet" onClose={onCloseSheet} />

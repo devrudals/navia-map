@@ -69,6 +69,7 @@ export interface FlowState {
 
 export type FlowAction =
   | { type: 'NAVIGATE'; to: ScreenId; pushHistory?: boolean }
+  | { type: 'JUMP_TO_SCREEN'; to: ScreenId }
   | { type: 'BACK' }
   | { type: 'PRESS_PHYSICAL_BUTTON'; position: 'top' | 'bottom' }
   | { type: 'OPEN_APP_ICON' }
@@ -158,6 +159,31 @@ function appendTodayVisit(visited: VisitedPlace[], destinationId: string): Visit
 
 export function flowReducer(state: FlowState, action: FlowAction): FlowState {
   switch (action.type) {
+    case 'JUMP_TO_SCREEN': {
+      const previous: Partial<Record<ScreenId, ScreenId>> = {
+        S2: 'S1', S3: 'S2', S4: 'S3', G1: 'H1', G2: 'G1',
+        G3: 'G2', G4: 'G3', G5: 'G3', N1: 'H1',
+        A1: 'H1', A2: 'A1', A3: 'A2', A4: 'A3', A5: 'A4',
+        A6: 'A5', A7: 'A4', A8: 'A7', A9: 'A8',
+      };
+      const paid = action.to === 'A5' || action.to === 'A6';
+      const parent = previous[action.to];
+      return {
+        ...state,
+        screen: action.to,
+        history: parent ? [parent] : [],
+        scenario: paid ? 'warranty_out' : state.scenario,
+        checkResult: ['A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9'].includes(action.to)
+          ? 'ng' : state.checkResult,
+        asReason: 'no_response',
+        asActive: ['A7', 'A8', 'A9'].includes(action.to),
+        asStep: action.to === 'A8' ? 1 : action.to === 'A9' ? 3 : 0,
+        a9Registered: false,
+        guideStep: 0,
+        oriented: action.to === 'G3' || action.to === 'G4' || action.to === 'G5',
+        toast: null,
+      };
+    }
     case 'NAVIGATE': {
       const push = action.pushHistory !== false;
       const nextHistory =

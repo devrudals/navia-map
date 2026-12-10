@@ -1,7 +1,6 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useReducer, useState } from 'react';
 import { createInitialState, flowReducer } from './app/flow';
 import { PhoneFrame } from './components/PhoneFrame';
-import { STAGE_BREAKPOINT_PX } from './stage/stageGeometry';
 import { StageShell } from './stage/StageShell';
 import { A1 } from './screens/A1';
 import { A2 } from './screens/A2';
@@ -36,17 +35,7 @@ export function App() {
     params.get('screen') || params.get('b') || params.get('open') || params.get('kit'),
   );
 
-  const [viewportWidth, setViewportWidth] = useState<number>(() =>
-    typeof window !== 'undefined' ? window.innerWidth : STAGE_BREAKPOINT_PX,
-  );
-
-  useEffect(() => {
-    const onResize = () => setViewportWidth(window.innerWidth);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  const stageMode = !captureMode && !forcePanel && (forceStage || viewportWidth >= STAGE_BREAKPOINT_PX);
+  const stageMode = !captureMode && !forcePanel && forceStage;
 
   const [state, dispatch] = useReducer(flowReducer, search, createInitialState);
   const [sheetOpen, setSheetOpen] = useState(false);
