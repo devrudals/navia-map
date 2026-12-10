@@ -192,3 +192,41 @@ img {
     scroll-behavior: auto !important;
   }
 }
+
+/* LINKY exhibition shell: the same graphite bezel, rounded glass and island,
+   scaled from its 1357 x 2870 frame around a 390 x 844 viewport.
+   Keep NAVIA's 360 x 780 logical screen and its existing UI tokens. */
+@media (min-width:768px) {
+  .app-shell:not(.capture-mode) {
+    display:grid; grid-template-columns: minmax(220px, 290px) minmax(0,1fr);
+    height:100dvh; min-height:0; padding:0; gap:0; overflow:hidden;
+    background:var(--demo-bg);
+  }
+  .app-shell:not(.capture-mode) .preview-stage {
+    min-width:0; min-height:0; height:100%; display:grid; place-items:center;
+    overflow:hidden; padding:24px;
+  }
+  .app-shell:not(.capture-mode) .phone-frame {
+    width:376px; height:795.4px; border:0; border-radius:49.6px;
+    padding:8px; background:#2d2d2d; overflow:hidden;
+    box-shadow:0 18px 56px #26204422;
+    transform:scale(var(--preview-scale,1));
+    transform-origin:center;
+  }
+  .app-shell:not(.capture-mode) .phone-frame::before {
+    content:""; position:absolute; left:50%; top:17.2px;
+    width:110.8px; height:27.7px; transform:translateX(-50%);
+    border-radius:999px; background:#101010; z-index:12; pointer-events:none;
+  }
+  .app-shell:not(.capture-mode) .phone-viewport {
+    width:360px; height:780px; border-radius:41.5px;
+    padding-top:42px; overflow:hidden;
+  }
+  .app-shell:not(.capture-mode) .phone-viewport > .screen {
+    min-height:0; flex:1 1 auto; overflow-y:auto;
+  }
+}
+.preview-stage { min-width:0; }
+@media (max-width:767px) {
+  .preview-stage { width:100%; }
+}
