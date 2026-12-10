@@ -1,0 +1,43 @@
+.g3-screen {
+  padding-bottom: var(--sp-3);
+}
+
+.g3-screen .top-bar {
+  padding: var(--sp-2) 0 var(--sp-1);
+}
+
+.g3-progress {
+  margin: var(--sp-1) 0 var(--sp-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.g3-wing-slot {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--sp-2);
+}
+
+.g3-step {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-step);
+  line-height: var(--lh-step);
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+
+.g3-controls {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.g3-controls .mini-map__svg {
+  max-height: 176px;
+}

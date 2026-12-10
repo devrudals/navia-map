@@ -1,0 +1,30 @@
+.wing-moment {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  background-color: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-panel);
+  color: var(--text);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 600;
+  align-self: flex-start;
+  animation: wing-float var(--dur-wing) var(--ease-out) both;
+}
+
+.wing-moment__wing {
+  width: 28px;
+  height: 34px;
+  object-fit: contain;
+}
+
+@keyframes wing-float {
+  0% {
+    transform: translateY(8px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}

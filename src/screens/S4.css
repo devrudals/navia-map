@@ -1,0 +1,34 @@
+.s4-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--sp-2);
+  padding: var(--sp-5) 0;
+}
+
+.s4-center .screen-title {
+  margin: var(--sp-3) 0 var(--sp-1);
+}
+
+.s4-badge {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background-color: var(--mint);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.s4-warranty {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 600;
+  color: var(--text);
+  word-break: keep-all;
+}

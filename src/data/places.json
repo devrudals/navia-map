@@ -1,0 +1,132 @@
+{
+  "source": "OSM Overpass (공원·문화시설)",
+  "fetchedAt": "2026-12-10T09:11:45.235Z",
+  "center": {
+    "name": "마두역",
+    "lat": 37.6520932,
+    "lon": 126.7775632
+  },
+  "radiusMeters": 1500,
+  "places": [
+    {
+      "name": "낙민공원",
+      "category": "공원",
+      "distanceMeters": 279,
+      "walkMinutes": 4,
+      "lat": 37.6512872,
+      "lon": 126.7745613
+    },
+    {
+      "name": "미니도서관",
+      "category": "library",
+      "distanceMeters": 338,
+      "walkMinutes": 5,
+      "lat": 37.6533453,
+      "lon": 126.7810667
+    },
+    {
+      "name": "강촌공원",
+      "category": "공원",
+      "distanceMeters": 348,
+      "walkMinutes": 5,
+      "lat": 37.6531669,
+      "lon": 126.78128
+    },
+    {
+      "name": "말머리공원",
+      "category": "공원",
+      "distanceMeters": 400,
+      "walkMinutes": 6,
+      "lat": 37.6531425,
+      "lon": 126.7819071
+    },
+    {
+      "name": "부촌공원",
+      "category": "공원",
+      "distanceMeters": 509,
+      "walkMinutes": 8,
+      "lat": 37.6475408,
+      "lon": 126.7769787
+    },
+    {
+      "name": "CGV",
+      "category": "theatre",
+      "distanceMeters": 544,
+      "walkMinutes": 8,
+      "lat": 37.6550944,
+      "lon": 126.7726764
+    },
+    {
+      "name": "안골공원",
+      "category": "공원",
+      "distanceMeters": 580,
+      "walkMinutes": 9,
+      "lat": 37.6572464,
+      "lon": 126.778583
+    },
+    {
+      "name": "호수공원",
+      "category": "공원",
+      "distanceMeters": 744,
+      "walkMinutes": 11,
+      "lat": 37.6472924,
+      "lon": 126.7716712
+    },
+    {
+      "name": "방기공원",
+      "category": "공원",
+      "distanceMeters": 774,
+      "walkMinutes": 12,
+      "lat": 37.6485009,
+      "lon": 126.7850963
+    },
+    {
+      "name": "고양꽃전시관",
+      "category": "museum",
+      "distanceMeters": 807,
+      "walkMinutes": 12,
+      "lat": 37.6537928,
+      "lon": 126.7686568
+    },
+    {
+      "name": "모범공원",
+      "category": "공원",
+      "distanceMeters": 826,
+      "walkMinutes": 12,
+      "lat": 37.6554421,
+      "lon": 126.7859397
+    },
+    {
+      "name": "얄미공원",
+      "category": "공원",
+      "distanceMeters": 840,
+      "walkMinutes": 13,
+      "lat": 37.6459669,
+      "lon": 126.7831428
+    },
+    {
+      "name": "마두공원",
+      "category": "공원",
+      "distanceMeters": 842,
+      "walkMinutes": 13,
+      "lat": 37.6551396,
+      "lon": 126.7863253
+    },
+    {
+      "name": "안산공원",
+      "category": "공원",
+      "distanceMeters": 872,
+      "walkMinutes": 13,
+      "lat": 37.6464641,
+      "lon": 126.7844631
+    },
+    {
+      "name": "향나무공원",
+      "category": "공원",
+      "distanceMeters": 873,
+      "walkMinutes": 13,
+      "lat": 37.6445566,
+      "lon": 126.7803555
+    }
+  ]
+}

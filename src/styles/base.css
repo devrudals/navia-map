@@ -1,0 +1,186 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  color: var(--text);
+  background: var(--demo-bg);
+  -webkit-font-smoothing: antialiased;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--text);
+  background: var(--demo-bg);
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  color: inherit;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* Shell & Viewport */
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-6);
+  padding: var(--sp-5);
+  background: var(--demo-bg);
+}
+
+.phone-frame {
+  width: var(--viewport-w);
+  height: var(--viewport-h);
+  border-radius: var(--radius-frame);
+  border: 6px solid var(--deep);
+  background: var(--paper);
+  box-shadow: 0 18px 40px var(--demo-shadow);
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.phone-viewport {
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+  color: var(--text);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Capture mode: bare 360x780 viewport at (0, 0) */
+.app-shell.capture-mode {
+  min-height: var(--viewport-h);
+  width: var(--viewport-w);
+  padding: 0;
+  margin: 0;
+  justify-content: flex-start;
+  align-items: flex-start;
+  background: var(--paper);
+}
+
+.app-shell.capture-mode .phone-frame {
+  width: var(--viewport-w);
+  height: var(--viewport-h);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.app-shell.capture-mode.capture-full,
+.app-shell.capture-mode.capture-full .phone-frame {
+  height: auto;
+  overflow: visible;
+}
+
+/* Standard Screen Grammar */
+.screen {
+  flex: 1 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--sp-5) var(--sp-6);
+}
+
+.screen--centered {
+  align-items: center;
+  text-align: center;
+}
+
+.screen-title {
+  margin: var(--sp-3) 0 var(--sp-4);
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+
+.screen-desc {
+  margin: 0 0 var(--sp-5);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 400;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+.screen-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.screen-actions {
+  margin-top: auto;
+  padding-top: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.small-note {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 400;
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+/* Mobile full-screen mode */
+@media (max-width: 767px) {
+  .app-shell:not(.capture-mode) {
+    padding: 0;
+    background: var(--paper);
+    align-items: stretch;
+  }
+
+  .app-shell:not(.capture-mode) .phone-frame {
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

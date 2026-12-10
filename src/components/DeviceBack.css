@@ -1,0 +1,76 @@
+.device-back {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: var(--sp-2) 0;
+}
+
+.device-back__phone {
+  width: 210px;
+  padding: var(--sp-4);
+  border-radius: 26px;
+  background-color: var(--sunken);
+  border: 2px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.device-back__camera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: 28px;
+  padding: var(--sp-2) var(--sp-1);
+  background-color: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  align-items: center;
+}
+
+.device-back__lens {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: var(--text-2);
+}
+
+.device-back__sticker {
+  background-color: var(--card);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.device-back__btn {
+  width: 100%;
+  min-height: 58px;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background-color: var(--paper);
+  color: var(--text);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  transition: border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.device-back__btn.is-highlighted {
+  border-color: var(--orange);
+  background-color: var(--mint);
+}
+
+.device-back__btn.is-checked {
+  border-color: var(--mint-strong);
+  background-color: var(--mint);
+  color: var(--text);
+}

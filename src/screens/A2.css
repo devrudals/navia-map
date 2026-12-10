@@ -1,0 +1,27 @@
+.a2-screen {
+  padding-bottom: var(--sp-4);
+}
+
+.a2-screen .top-bar {
+  padding: var(--sp-2) 0 var(--sp-1);
+}
+
+.a2-screen .screen-title {
+  margin: var(--sp-1) 0 var(--sp-2);
+}
+
+.a2-screen .screen-desc {
+  margin: 0 0 var(--sp-3);
+}
+
+.a2-screen .screen-body {
+  gap: var(--sp-3);
+}
+
+.a2-screen .info-panel {
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.a2-screen .screen-actions {
+  padding-top: var(--sp-3);
+}

@@ -1,0 +1,8 @@
+.a5-no-cash {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 600;
+  color: var(--orange-text);
+  word-break: keep-all;
+}

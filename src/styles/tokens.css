@@ -1,0 +1,66 @@
+:root {
+  /* Surface */
+  --paper: #F9F7F2;
+  --card: #FFFFFF;
+  --sunken: #F0EDE6;
+  --line: #E7E2D8;
+
+  /* Text */
+  --text: #0D5149;
+  --text-2: #5A6662;
+  --mint-text: #2E7D6E;
+  --on-dark: #FFFFFF;
+
+  /* Accent */
+  --mint: #DBEBE8;
+  --mint-strong: #8DC7BA;
+  --orange-btn: #B25B20;
+  --orange-btn-pressed: #964B19;
+  --orange: #E19154;
+  --orange-text: #A3541F;
+  --peach: #F0C49F;
+  --deep: #0C3530;
+
+  /* Demo panel only (visually separate neutral gray) */
+  --demo-bg: #EAEAE6;
+  --demo-panel: #F5F5F3;
+  --demo-border: #D4D4CE;
+  --demo-text: #3A3A38;
+  --demo-muted: #6E6E6A;
+  --demo-btn-bg: #FFFFFF;
+  --demo-btn-active: #2E3432;
+  --demo-shadow: rgba(12, 53, 48, 0.14);
+
+  /* Typography */
+  --font-sans: 'Pretendard Variable', 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  --fs-step: 1.875rem;   /* 30px */
+  --lh-step: 2.5rem;     /* 40px */
+  --fs-title: 1.75rem;   /* 28px */
+  --lh-title: 2.25rem;   /* 36px */
+  --fs-body: 1.25rem;    /* 20px */
+  --lh-body: 1.875rem;   /* 30px */
+  --fs-small: 1.0625rem; /* 17px */
+  --lh-small: 1.625rem;  /* 26px */
+
+  /* Spacing */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 40px;
+
+  /* Layout & Radius */
+  --viewport-w: 360px;
+  --viewport-h: 780px;
+  --radius-btn: 14px;
+  --radius-panel: 14px;
+  --radius-frame: 32px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 200ms;
+  --dur-base: 260ms;
+  --dur-wing: 400ms;
+}

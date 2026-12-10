@@ -1,0 +1,68 @@
+.mini-map {
+  width: 100%;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background-color: var(--sunken);
+}
+
+.mini-map__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 200px;
+}
+
+.mini-map__ground {
+  fill: var(--sunken);
+}
+
+.mini-map__road {
+  stroke: var(--card);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.mini-map__block {
+  fill: var(--line);
+}
+
+.mini-map__route {
+  stroke: var(--mint-strong);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mini-map__label {
+  font-size: 17px;
+  font-weight: 500;
+  fill: var(--text-2);
+}
+
+.mini-map__dest {
+  font-size: 17px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.mini-map__dest-dot {
+  fill: var(--text);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+
+.mini-map__pulse {
+  fill: var(--peach);
+  opacity: 0.7;
+  transition: cx var(--dur-base) var(--ease-out), cy var(--dur-base) var(--ease-out);
+}
+
+.mini-map__current {
+  fill: var(--orange);
+  stroke: var(--card);
+  stroke-width: 2.5;
+  transition: cx var(--dur-base) var(--ease-out), cy var(--dur-base) var(--ease-out);
+}

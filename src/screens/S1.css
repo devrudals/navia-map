@@ -1,0 +1,18 @@
+.s1-brand {
+  padding: var(--sp-7) 0 var(--sp-5);
+}
+
+.s1-logo-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-width: 56px;
+  min-height: 56px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.s1-logo {
+  width: 160px;
+  height: auto;
+}

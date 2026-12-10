@@ -1,0 +1,63 @@
+.nabia-btn {
+  width: 100%;
+  min-height: 64px;
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--radius-btn);
+  border: 1.5px solid transparent;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  text-align: center;
+  word-break: keep-all;
+  transition: background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
+}
+
+.nabia-btn:active {
+  transform: scale(0.99);
+}
+
+.nabia-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nabia-btn--primary {
+  background-color: var(--orange-btn);
+  color: var(--on-dark);
+  font-weight: 700;
+}
+
+.nabia-btn--primary:hover:not(:disabled),
+.nabia-btn--primary:active:not(:disabled) {
+  background-color: var(--orange-btn-pressed);
+}
+
+.nabia-btn--secondary {
+  background-color: var(--card);
+  color: var(--text);
+  border-color: var(--line);
+  font-weight: 600;
+}
+
+.nabia-btn--secondary:hover:not(:disabled),
+.nabia-btn--secondary:active:not(:disabled) {
+  background-color: var(--sunken);
+}
+
+.nabia-btn--text {
+  min-height: 56px;
+  background-color: transparent;
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.nabia-btn--text:hover:not(:disabled),
+.nabia-btn--text:active:not(:disabled) {
+  background-color: var(--sunken);
+  color: var(--text);
+}

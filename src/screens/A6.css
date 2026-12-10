@@ -1,0 +1,38 @@
+.a6-screen {
+  padding-bottom: var(--sp-3);
+}
+
+.a6-screen .top-bar {
+  padding: var(--sp-2) 0 var(--sp-1);
+}
+
+.a6-screen .screen-title {
+  margin: var(--sp-1) 0 var(--sp-3);
+}
+
+.a6-screen .screen-body {
+  gap: var(--sp-3);
+}
+
+.a6-screen .info-panel {
+  padding: var(--sp-3) var(--sp-4);
+  gap: var(--sp-2);
+}
+
+.a6-screen .screen-actions {
+  padding-top: var(--sp-3);
+  gap: var(--sp-2);
+}
+
+.a6-account {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.a6-account__sub {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 700;
+  color: var(--text);
+}
