@@ -75,6 +75,7 @@ export function S2({ state, dispatch, onLongPressLogo }: S2Props) {
       />
 
       <h1 className="screen-title">{title}</h1>
+      {!state.setupTopDone && <p className="small-note">{COPY.s2.tapHint}</p>}
 
       <div className="screen-body">
         <DeviceBack
@@ -99,7 +100,7 @@ export function S2({ state, dispatch, onLongPressLogo }: S2Props) {
             }
           />
         ) : (
-          <p className="small-note s2-hint demo-only-hint">{COPY.s2.tapHint}</p>
+          <p className="small-note s2-hint demo-only-hint">화면 속 기기 버튼으로 시연할 수 있어요.</p>
         )}
       </div>
 

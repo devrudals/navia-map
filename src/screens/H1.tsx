@@ -34,17 +34,13 @@ export function H1({ state, dispatch, onLongPressLogo }: H1Props) {
 
         <section className="h1-section h1-section--start" aria-labelledby="h1-start-title">
           <h2 id="h1-start-title" className="h1-section__title">{COPY.h1.sectionButtons}</h2>
-          <div className="h1-roles">
-            <div className="h1-role">
-              <span className="h1-role__position">{COPY.h1.topPosition}</span>
-              <span className="h1-role__action">{COPY.h1.topAction(BUTTON_ROLES.top)}</span>
-            </div>
-            <div className="h1-role">
-              <span className="h1-role__position">{COPY.h1.bottomPosition}</span>
-              <span className="h1-role__action">{COPY.h1.bottomAction(BUTTON_ROLES.bottom)}</span>
+          <div className="h1-product-actions">
+            <img src={`${import.meta.env.BASE_URL}products/navia-device.png`} alt="나비아 기기" />
+            <div className="h1-roles">
+              <button className="h1-role" onClick={()=>dispatch({type:'PRESS_PHYSICAL_BUTTON',position:'top'})}><span className="h1-role__position">나비 버튼</span><strong>{COPY.h1.topAction(BUTTON_ROLES.top)}</strong></button>
+              <button className="h1-role" onClick={()=>dispatch({type:'PRESS_PHYSICAL_BUTTON',position:'bottom'})}><span className="h1-role__position">돋보기 버튼</span><strong>{COPY.h1.bottomAction(BUTTON_ROLES.bottom)}</strong></button>
             </div>
           </div>
-          <p className="small-note h1-device-status">{COPY.h1.deviceStatus(DEMO_DEVICE.lastPressed)}</p>
         </section>
 
         <section className="h1-section">

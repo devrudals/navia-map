@@ -12,7 +12,7 @@ const FLOW: { title: string; screens: { id: ScreenId; name: string; detail: stri
   { title: '처음 사용', screens: [
     { id: 'S1', name: '시작', detail: '나비아를 만나고 등록 시작' },
     { id: 'S2', name: '버튼 연결', detail: '폰 뒤 버튼 두 개 확인' },
-    { id: 'S3', name: '사용 정보', detail: '기기 등록 정보 확인' },
+    { id: 'S3', name: '집 주소 등록', detail: '귀가 안내에 사용할 주소' },
     { id: 'S4', name: '등록 완료', detail: '버튼 역할과 보증 안내' },
   ] },
   { title: '일상과 길 안내', screens: [

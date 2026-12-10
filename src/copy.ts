@@ -14,39 +14,39 @@ export const COPY = {
     callToast: '상담 전화 1600-0000으로 넘어가요 · 프로토타입',
   },
   s1: {
-    title: '나비아를 시작할게요',
-    desc: '폰 뒤에 붙인 버튼 두 개를 차례로 등록해요. 1분이면 끝나요.',
+    title: '발걸음에 날개를,',
+    desc: '일상에 설렘을',
     startBtn: '시작하기',
   },
   s2: {
-    titleTop: '위 버튼을 꾹 눌러 주세요',
-    titleBottom: '아래 버튼을 꾹 눌러 주세요',
+    titleTop: '나비 모양 버튼을 눌러 주세요',
+    titleBottom: '돋보기 버튼을 눌러 주세요',
     titleDone: '두 버튼 모두 등록했어요',
     topRole: (role: ButtonRole) =>
       role === 'guide' ? '위 버튼은 길 안내예요' : '위 버튼은 근처 가볼 만한 곳이에요',
     bottomRole: (role: ButtonRole) =>
       role === 'nearby' ? '아래 버튼은 근처 가볼 만한 곳이에요' : '아래 버튼은 길 안내예요',
-    tapHint: '그림 속 버튼을 눌러 시연할 수 있어요',
+    tapHint: '휴대폰 뒤에 나비아를 붙인 뒤 버튼을 눌러 주세요.',
     nextBtn: '다음',
   },
   s3: {
-    title: '집은 여기가 맞나요?',
+    title: '집 주소를 확인해 주세요',
     addressLabel: '집 주소',
-    localNote: '집 위치는 이 폰에만 저장돼요',
+    localNote: '집으로 돌아오는 길을 안내할 때 사용해요. 주소는 이 휴대폰에 저장돼요.',
     confirmBtn: '맞아요',
     editBtn: '고칠게요',
     editToast: '집 주소 바꾸기로 넘어가요 · 프로토타입',
   },
   s4: {
     title: '등록이 끝났어요',
-    nextHint: '폰 뒤 버튼 두 개로 이렇게 시작해요',
+    nextHint: '이제 폰 뒤 버튼을 눌러 길 안내와 장소 탐색을 시작할 수 있어요.',
     warrantyLine: (date: string) => `고장 나면 ${date}까지 무료로 바꿔 드려요`,
     serialLine: (serial: string) => `기기 번호 ${serial}`,
     doneBtn: '내 나비아 보기',
   },
   h1: {
-    title: '오늘은 어디로 떠나볼까요?',
-    buttonHint: '폰 뒤에 붙인 버튼을 누르면 시작해요',
+    title: '내 나비아',
+    buttonHint: '폰 뒤 버튼을 누르거나 아래에서 골라 보세요.',
     topPosition: '위 버튼',
     bottomPosition: '아래 버튼',
     topAction: (role: ButtonRole) =>
@@ -79,7 +79,7 @@ export const COPY = {
     serialLabel: (serial: string) => `기기 번호 ${serial}`,
     sectionVisited: '다녀온 곳',
     localOnlyNote: '이 폰에만 저장돼요',
-    brokenBtn: '고장 났어요',
+    brokenBtn: '기기 점검 및 교체',
   },
   g1: {
     title: '어디로 가 볼까요?',

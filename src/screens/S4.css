@@ -57,3 +57,5 @@
   font-weight: 500;
   color: var(--text-2);
 }
+
+.s4-screen{background:#00352f;color:white}.s4-symbol{width:105px;height:auto;margin-bottom:20px}.s4-screen .screen-title,.s4-screen .small-note{color:#fff}.s4-screen .small-note{color:#dbece5}.phone-viewport:has(.s4-screen){background:#00352f}

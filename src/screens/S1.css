@@ -26,3 +26,5 @@
 .s1-screen .screen-actions { margin-top:0; }
 .phone-viewport:has(.s1-screen), .phone-frame:has(.s1-screen) .phone-viewport { background:#00352f; }
 .s1-screen .s1-logo-btn:focus-visible { outline-color:#fff; }
+
+.s1-screen .screen-title,.s1-screen .screen-desc{text-align:center;font-size:25px;line-height:1.5;font-weight:600;margin:0;color:#fff}.s1-screen .screen-desc{margin-bottom:24px}
