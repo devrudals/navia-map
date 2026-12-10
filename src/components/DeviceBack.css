@@ -1,45 +1,102 @@
 .device-back {
   width: 100%;
   display: flex;
-  justify-content: center;
+  align-items: center;
+  gap: var(--sp-5);
   padding: var(--sp-2) 0;
 }
 
+/* 다이어리 케이스 뒷면 (최종 렌더링 축소판) */
 .device-back__phone {
-  width: 210px;
-  padding: var(--sp-4);
-  border-radius: 26px;
-  background-color: var(--sunken);
-  border: 2px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
+  position: relative;
+  flex-shrink: 0;
+  width: 128px;
+  height: 236px;
+  border-radius: 20px;
+  background-color: var(--stage-case);
+  border: 1.5px solid var(--stage-case-edge);
 }
 
 .device-back__camera {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 26px;
+  height: 64px;
+  border-radius: 13px;
+  background-color: var(--stage-camera-island);
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
-  width: 28px;
-  padding: var(--sp-2) var(--sp-1);
-  background-color: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 12px;
   align-items: center;
+  justify-content: space-around;
+  padding: 3px 0;
 }
 
 .device-back__lens {
-  width: 12px;
-  height: 12px;
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
-  background-color: var(--text-2);
+  background-color: var(--stage-lens-outer);
 }
 
-.device-back__sticker {
-  background-color: var(--card);
-  border: 1.5px solid var(--line);
-  border-radius: 18px;
-  padding: var(--sp-3);
+.device-back__module {
+  position: absolute;
+  left: 58px;
+  top: 9px;
+  width: 50px;
+  height: 82px;
+  border-radius: 25px;
+  background-color: var(--stage-module-rim);
+  border: 1.5px solid var(--stage-module-edge);
+}
+
+.device-back__top {
+  position: absolute;
+  left: 50%;
+  top: 7px;
+  width: 37px;
+  height: 37px;
+  margin-left: -18.5px;
+  border-radius: 50%;
+  background-color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.device-back__top img {
+  width: 18px;
+  height: auto;
+}
+
+.device-back__bottom {
+  position: absolute;
+  left: 50%;
+  top: 48px;
+  width: 37px;
+  height: 25px;
+  margin-left: -18.5px;
+  border-radius: 6px 6px 18px 18px;
+  background-color: var(--stage-module-crescent);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 지금 누를 버튼: 피치색 고리 */
+.device-back__top.is-highlighted,
+.device-back__bottom.is-highlighted {
+  box-shadow: 0 0 0 3px var(--peach);
+}
+
+.device-back__top.is-checked,
+.device-back__bottom.is-checked {
+  box-shadow: 0 0 0 3px var(--mint-strong);
+}
+
+.device-back__list {
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);

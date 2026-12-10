@@ -63,4 +63,47 @@
   --dur-fast: 200ms;
   --dur-base: 260ms;
   --dur-wing: 400ms;
+
+  /* Stage mode (Phase 8) */
+  --stage-bg: #F3F0E9;
+  --stage-panel-bg: #FFFFFF;
+  --stage-table-bg: #EAE4D8;
+  --stage-table-border: #D9D1C3;
+  --stage-phone-front: #1F2826;
+  /* 최종 렌더링: 민트 엠보싱 다이어리 케이스 + 캡슐 본체 (색은 렌더링에서 추출) */
+  --stage-case: #B7CDC8;
+  --stage-case-edge: #A7BDB7;
+  --stage-case-emboss-dark: #ABC1BB;
+  --stage-case-emboss-light: #C2D6D1;
+  --stage-case-stitch: #98AFA9;
+  --stage-camera-island: #CFD0D2;
+  --stage-lens-outer: #0B141C;
+  --stage-lens-ring: #8F9396;
+  --stage-lens-inner: #1D2A36;
+  --stage-flash: #EEE4CE;
+  --stage-module-rim: #C7DBD8;
+  --stage-module-well: #BDD1CD;
+  --stage-module-edge: #A3BDB7;
+  --stage-module-crescent: #CFE1DC;
+  --stage-module-btn-ring: #1D6457;
+
+  /* 3D 무대 재질 */
+  --stage-desk: #EFEBE3;
+  --stage-desk-fiber: #E2DCD0;
+  --stage-phone-glass: #07090A;
+  --stage-phone-body: #151918;
+  --stage-metal: #C9CBCD;
+  --stage-contact-shadow: #2E3B37;
+  --stage-glass-sheen: rgba(255, 255, 255, 0.09);
+  --stage-frost: rgba(255, 255, 255, 0.8);
+  --stage-power-btn: #2B3532;
+  --stage-shadow: rgba(12, 53, 48, 0.10);
+  --stage-target-dash: rgba(13, 81, 73, 0.50);
+  --stage-target-fill: rgba(219, 235, 232, 0.35);
+  --stage-screen-off: #121716;
+  --stage-phone-wall: #E8EDE9;
+  --stage-home-icon: #D5DDD8;
+  --stage-home-icon-border: #C4CEC8;
+  --stage-home-dock: rgba(255, 255, 255, 0.62);
+  --stage-lock-pill: rgba(13, 81, 73, 0.28);
 }

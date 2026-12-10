@@ -1,6 +1,8 @@
-import { useReducer, useState } from 'react';
+import { useEffect, useReducer, useState } from 'react';
 import { createInitialState, flowReducer } from './app/flow';
 import { PhoneFrame } from './components/PhoneFrame';
+import { STAGE_BREAKPOINT_PX } from './stage/stageGeometry';
+import { StageShell } from './stage/StageShell';
 import { A1 } from './screens/A1';
 import { A2 } from './screens/A2';
 import { A3 } from './screens/A3';
@@ -28,11 +30,29 @@ export function App() {
   const params = new URLSearchParams(search);
   const captureMode = params.get('capture') === '1';
   const captureFull = params.get('full') === '1';
+  const forcePanel = params.get('mode') === 'panel';
+  const forceStage = params.get('stage') === '1';
+  const initialAppRequested = Boolean(
+    params.get('screen') || params.get('b') || params.get('open') || params.get('kit'),
+  );
+
+  const [viewportWidth, setViewportWidth] = useState<number>(() =>
+    typeof window !== 'undefined' ? window.innerWidth : STAGE_BREAKPOINT_PX,
+  );
+
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const stageMode = !captureMode && !forcePanel && (forceStage || viewportWidth >= STAGE_BREAKPOINT_PX);
 
   const [state, dispatch] = useReducer(flowReducer, search, createInitialState);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const openSheet = () => setSheetOpen(true);
+  const toggleSheet = () => setSheetOpen((prev) => !prev);
 
   const renderScreen = () => {
     switch (state.screen) {
@@ -94,6 +114,21 @@ export function App() {
         return <KIT state={state} dispatch={dispatch} onLongPressLogo={openSheet} />;
     }
   };
+
+  if (stageMode) {
+    return (
+      <StageShell
+        state={state}
+        dispatch={dispatch}
+        initialAppRequested={initialAppRequested}
+        sheetOpen={sheetOpen}
+        onToggleSheet={toggleSheet}
+        onCloseSheet={() => setSheetOpen(false)}
+      >
+        {renderScreen()}
+      </StageShell>
+    );
+  }
 
   return (
     <PhoneFrame

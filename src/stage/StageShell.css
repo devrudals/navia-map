@@ -1,0 +1,917 @@
+.stage-viewport {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--stage-bg);
+}
+
+.stage-scale-box {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.stage-canvas {
+  position: relative;
+  transform-origin: top left;
+  background-color: var(--stage-bg);
+  user-select: none;
+}
+
+/* Top-right scene & key legend */
+.stage-topbar {
+  position: absolute;
+  top: 26px;
+  right: 56px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--text-2);
+}
+
+.stage-scene-counter {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stage-key-legend {
+  font-weight: 400;
+}
+
+/* Left: '길 위' panel */
+.stage-on-road {
+  position: absolute;
+  background-color: var(--stage-panel-bg);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stage-on-road__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stage-on-road__title {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stage-on-road__body {
+  flex: 1;
+  border-radius: 20px;
+  background-color: var(--sunken);
+  border: 1px solid var(--line);
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.stage-on-road__placeholder {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+/* Center: Front phone housing screen off / lock / home / 360x780 app */
+.stage-phone-front {
+  position: absolute;
+  background-color: var(--stage-phone-front);
+  box-shadow: 0 0 0 6px var(--stage-case), 0 12px 28px var(--stage-shadow);
+  display: flex;
+}
+
+.stage-phone-front.is-shaking {
+  animation: stage-phone-shake 120ms ease-out;
+}
+
+.stage-phone-front__screen {
+  position: relative;
+  width: 360px;
+  height: 780px;
+  border-radius: var(--radius-frame);
+  overflow: hidden;
+  background-color: var(--paper);
+}
+
+.stage-screen-off {
+  position: absolute;
+  inset: 0;
+  background-color: var(--stage-screen-off);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-out;
+  z-index: 15;
+}
+
+.stage-screen-off.is-off {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.stage-power-btn {
+  position: absolute;
+  right: -10px;
+  top: 230px;
+  width: 10px;
+  height: 76px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 6px 6px 0;
+  background-color: var(--stage-power-btn);
+}
+
+.stage-power-btn:active {
+  transform: translateX(-2px);
+}
+
+.stage-power-hint {
+  position: absolute;
+  left: calc(100% + 16px);
+  top: 251px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--stage-panel-bg);
+  color: var(--text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.stage-power-hint:hover {
+  color: var(--text);
+  border-color: var(--text-2);
+}
+
+/* Phone OS simulation: Status bar, Lock screen, Manufacturer-neutral Home screen */
+.phone-status-bar {
+  height: 44px;
+  padding: 12px 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-small);
+  line-height: 1;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.phone-status-bar__spacer {
+  flex: 1;
+}
+
+.phone-status-bar__battery {
+  color: var(--text);
+}
+
+.phone-lock {
+  width: 100%;
+  height: 100%;
+  background-color: var(--stage-phone-wall);
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.phone-lock__body {
+  flex: 1;
+  padding: 52px 28px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  transition: transform 160ms ease-out;
+}
+
+.phone-lock__clock-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.phone-lock__period {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.phone-lock__clock {
+  font-size: 64px;
+  line-height: 1.05;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.03em;
+}
+
+.phone-lock__date {
+  margin-top: 4px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 500;
+  color: var(--text);
+}
+
+.phone-lock__notif {
+  width: 100%;
+  background-color: var(--stage-panel-bg);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 18px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.phone-lock__notif-title {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.phone-lock__notif-body {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--text-2);
+  word-break: keep-all;
+}
+
+.phone-lock__unlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.phone-lock__handle {
+  width: 48px;
+  height: 5px;
+  border-radius: 999px;
+  background-color: var(--stage-lock-pill);
+}
+
+.phone-lock__hint {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.phone-home {
+  width: 100%;
+  height: 100%;
+  background-color: var(--stage-phone-wall);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 24px;
+}
+
+.phone-home__grid {
+  padding: 40px 28px 0;
+  display: grid;
+  grid-template-columns: repeat(4, 58px);
+  justify-content: space-between;
+  row-gap: 28px;
+}
+
+.phone-home__app-tile,
+.phone-home__dock-tile {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background-color: var(--stage-home-icon);
+  border: 1px solid var(--stage-home-icon-border);
+}
+
+.phone-home__nabia-slot {
+  flex: 1;
+  padding: 24px 28px 0;
+  display: flex;
+  align-items: flex-end;
+}
+
+.phone-home__nabia-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-width: 58px;
+}
+
+.phone-home__nabia-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background-color: var(--stage-panel-bg);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.phone-home__nabia-label {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.phone-home__dock {
+  margin: 24px 20px 0;
+  padding: 14px 16px;
+  border-radius: 26px;
+  background-color: var(--stage-home-dock);
+  border: 1px solid var(--stage-home-icon-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Right: Phone back = 엠보싱 다이어리 케이스 뒷면 (최종 렌더링 기준) */
+.stage-phone-back {
+  position: absolute;
+  background-color: var(--stage-case);
+  box-shadow: 0 12px 28px var(--stage-shadow);
+}
+
+.stage-phone-back.is-shaking {
+  animation: stage-phone-shake 120ms ease-out;
+}
+
+.stage-case-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1.5px solid var(--stage-case-edge);
+}
+
+.stage-case-emboss {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.stage-case-emboss__shade,
+.stage-case-emboss__light {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: square;
+}
+
+.stage-case-emboss__shade {
+  stroke: var(--stage-case-emboss-dark);
+}
+
+.stage-case-emboss__light {
+  stroke: var(--stage-case-emboss-light);
+}
+
+.stage-case-stitch {
+  position: absolute;
+  inset: 9px;
+  border: 1.5px dashed var(--stage-case-stitch);
+  border-radius: 36px;
+  pointer-events: none;
+}
+
+.stage-case-clasp {
+  position: absolute;
+  border-radius: 10px 0 0 10px;
+  background-color: var(--stage-case);
+  border: 1.5px solid var(--stage-case-edge);
+  border-right: 0;
+}
+
+.stage-phone-back__camera {
+  position: absolute;
+  background-color: var(--stage-camera-island);
+  box-shadow: inset 0 0 0 3px var(--stage-case-edge);
+}
+
+.stage-lens {
+  position: absolute;
+  border-radius: 50%;
+  background-color: var(--stage-lens-outer);
+  box-shadow: 0 0 0 4px var(--stage-lens-ring);
+  display: block;
+}
+
+.stage-lens::after {
+  content: '';
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  background-color: var(--stage-lens-inner);
+}
+
+.stage-flash {
+  position: absolute;
+  border-radius: 50%;
+  background-color: var(--stage-flash);
+}
+
+/* Dashed attach target — visible ONLY while dragging */
+.stage-phone-back__target {
+  position: absolute;
+  border: 3px dashed var(--stage-target-dash);
+  pointer-events: none;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+
+.stage-phone-back__target.is-active {
+  background-color: var(--stage-target-fill);
+  border-color: var(--text);
+}
+
+/* Bottom-right table resting mat */
+.stage-table-mat {
+  position: absolute;
+  border-radius: 28px;
+  background-color: var(--stage-table-bg);
+  border: 1.5px solid var(--stage-table-border);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 16px 14px;
+}
+
+.stage-table-mat__hint {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--text-2);
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* Nabia device: 세로 캡슐 하우징 + 상단 원형(나비) · 하단 초승달(돋보기) 버튼 */
+.stage-device {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  touch-action: none;
+  cursor: grab;
+  will-change: transform;
+}
+
+.stage-device.is-attached {
+  cursor: default;
+}
+
+.stage-device.is-dragging {
+  cursor: grabbing;
+  z-index: 30;
+  transition: none;
+}
+
+.stage-device.is-snapping {
+  transition: transform 180ms ease-out;
+}
+
+.stage-device.is-returning {
+  transition: transform 250ms ease-out;
+}
+
+.stage-device__body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: var(--stage-module-rim);
+  border: 1.5px solid var(--stage-module-edge);
+  box-shadow: 0 10px 24px var(--stage-shadow);
+}
+
+.stage-device.is-attached .stage-device__body {
+  box-shadow: 0 2px 0 var(--stage-module-edge), 0 4px 10px var(--stage-shadow);
+}
+
+.stage-device__body.is-pulsing {
+  animation: stage-snap-pulse 180ms ease-out;
+}
+
+.stage-device__well {
+  position: absolute;
+  background-color: var(--stage-module-well);
+  box-shadow: inset 0 2px 3px var(--stage-shadow);
+}
+
+.stage-device__image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.stage-device__btn {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 90ms ease-out, filter 90ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 탁자 위에서는 버튼이 아니라 본체 전체가 끌기 손잡이 */
+.stage-device:not(.is-attached) .stage-device__btn {
+  pointer-events: none;
+}
+
+.stage-device__btn--top {
+  border-radius: 50%;
+  background-color: var(--text);
+  box-shadow: 0 3px 0 var(--deep), inset 0 0 0 2px var(--stage-module-btn-ring);
+}
+
+.stage-device__symbol {
+  width: 46%;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.stage-device__crescent {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.stage-device__crescent path {
+  fill: var(--stage-module-crescent);
+  stroke: var(--stage-module-edge);
+  stroke-width: 1.5;
+}
+
+.stage-device__btn--bottom {
+  filter: drop-shadow(0 3px 0 var(--stage-module-edge));
+}
+
+.stage-device__search {
+  position: relative;
+  margin-top: 18%;
+  color: var(--text);
+}
+
+.stage-device__btn:focus-visible {
+  outline: 3px solid var(--peach);
+  outline-offset: 3px;
+}
+
+/* 실제처럼 눌림: 2px 들어가고 살짝 작아진다 */
+.stage-device.is-attached .stage-device__btn:active,
+.stage-device__btn.is-pressed {
+  transform: translateY(2px) scale(0.96);
+}
+
+.stage-device.is-attached .stage-device__btn--top:active,
+.stage-device__btn--top.is-pressed {
+  box-shadow: 0 1px 0 var(--deep), inset 0 0 0 2px var(--stage-module-btn-ring);
+}
+
+.stage-device.is-attached .stage-device__btn--bottom:active,
+.stage-device__btn--bottom.is-pressed {
+  filter: drop-shadow(0 1px 0 var(--stage-module-edge));
+}
+
+/* NFC 읽힘: 눌린 버튼에서 원이 한 번 퍼진다 */
+.stage-device__nfc {
+  position: absolute;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border-radius: 50%;
+  border: 3px solid var(--mint-strong);
+  pointer-events: none;
+  animation: stage-nfc-wave 450ms ease-out forwards;
+}
+
+/* 폰 화면 위 시스템 층(잠금·홈) */
+.stage-os-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+}
+
+/* NFC 읽힘 시스템 알림 띠 */
+.stage-nfc-banner {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background-color: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 20px var(--stage-shadow);
+  animation: stage-banner-in 200ms ease-out;
+}
+
+.stage-nfc-banner__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background-color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stage-nfc-banner__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stage-nfc-banner__title {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stage-nfc-banner__body {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--text-2);
+}
+
+/* 길 위 패널: 안내 중 */
+.stage-on-road__badge {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--mint);
+  border-radius: 999px;
+  padding: 2px 12px;
+}
+
+.stage-on-road__guide {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+}
+
+.stage-on-road__count {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.stage-on-road__step {
+  margin: 0;
+  font-size: var(--fs-step);
+  line-height: var(--lh-step);
+  font-weight: 700;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+/* Bottom subtitle bar */
+.stage-subtitle-bar {
+  position: absolute;
+  border-radius: 20px;
+  background-color: var(--stage-panel-bg);
+  border: 1px solid var(--line);
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.stage-subtitle-bar__icon {
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.stage-subtitle-bar__text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: 500;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.stage-subtitle-bar.is-context .stage-subtitle-bar__text {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+/* Bottom-left simulation disclaimer */
+.stage-disclaimer {
+  position: absolute;
+  left: 56px;
+  bottom: 18px;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--text-2);
+}
+
+@keyframes stage-phone-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+  85% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes stage-snap-pulse {
+  0% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes stage-snap-pulse-shake {
+  0% {
+    transform: translateX(0) scale(1.03);
+  }
+  30% {
+    transform: translateX(-4px) scale(1.02);
+  }
+  65% {
+    transform: translateX(4px) scale(1.01);
+  }
+  100% {
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes stage-nfc-wave {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(6);
+    opacity: 0;
+  }
+}
+
+@keyframes stage-banner-in {
+  0% {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-phone-front__screen *,
+  .stage-screen-off,
+  .phone-lock__body,
+  .stage-phone-back.is-shaking,
+  .stage-phone-front.is-shaking,
+  .stage-device__body.is-pulsing,
+  .stage-device__nfc,
+  .stage-nfc-banner {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .stage-device.is-snapping,
+  .stage-device.is-returning {
+    transition: none;
+  }
+}
+
+/* 무대에서는 진짜 기기를 누르므로 앱 속 '그림을 눌러 시연' 안내를 숨긴다 */
+.stage-viewport .demo-only-hint {
+  display: none;
+}
+
+/* ---------- 3D 무대 (three.js) ----------
+   3D 층이 폰·케이스·기기·탁자를 그리고, 그 위에 DOM(앱 화면·패널·자막)을 정확히 겹친다. */
+.stage-3d {
+  position: absolute !important;
+  inset: 0;
+}
+
+.stage-viewport.is-3d {
+  position: relative;
+  background-color: var(--stage-desk);
+}
+
+/* 3D 탁자가 창 전체를 덮고, 무대(DOM)는 그 위에 떠 있다 */
+.stage-viewport.is-3d .stage-scale-box {
+  pointer-events: none;
+}
+
+.stage-viewport.is-3d .stage-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-color: transparent;
+  pointer-events: none;
+}
+
+.stage-viewport.is-3d .stage-on-road,
+.stage-viewport.is-3d .stage-subtitle-bar {
+  pointer-events: auto;
+  background-color: var(--stage-frost);
+  border-color: transparent;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px var(--stage-shadow);
+}
+
+.stage-viewport.is-3d .stage-on-road__body {
+  background-color: transparent;
+  border-color: var(--line);
+}
+
+.stage-viewport.is-3d .stage-phone-front {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.stage-viewport.is-3d .stage-phone-front__screen,
+.stage-viewport.is-3d .stage-power-btn,
+.stage-viewport.is-3d .stage-power-hint {
+  pointer-events: auto;
+}
+
+.stage-viewport.is-3d .stage-power-btn {
+  background-color: transparent;
+}
+
+/* 화면이 꺼지면 3D 검은 유리가 보이도록 DOM은 숨긴다(앱은 계속 살아 있음) */
+.stage-viewport.is-3d .stage-phone-front__screen.is-dark {
+  visibility: hidden;
+  background-color: transparent;
+}
+
+.stage-viewport.is-3d .stage-screen-off {
+  visibility: visible;
+  background-color: transparent;
+}
+
+.stage-viewport.is-3d .stage-table-mat {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.stage-glass-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 13;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(118deg, var(--stage-glass-sheen) 0%, transparent 36%);
+}
