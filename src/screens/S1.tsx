@@ -36,7 +36,7 @@ export function S1({ dispatch, onLongPressLogo }: S1Props) {
           onPointerLeave={clearLongPress}
           onPointerCancel={clearLongPress}
         >
-          <img src={`${import.meta.env.BASE_URL}logos/nabia-logo.svg`} alt="나비아" className="s1-logo" />
+          <img src={`${import.meta.env.BASE_URL}logos/nabia-logo-white.svg`} alt="나비아" className="s1-logo" />
         </button>
       </div>
 

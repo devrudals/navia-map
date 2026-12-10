@@ -16,3 +16,13 @@
   width: 160px;
   height: auto;
 }
+
+/* Brand-led opening: filled white wordmark on the deep green brand field. */
+.s1-screen { background:#00352f; color:#fff; }
+.s1-screen .s1-brand { flex:1; min-height:230px; display:flex; align-items:center; justify-content:center; padding:32px 0; }
+.s1-screen .s1-logo { width:210px; height:auto; }
+.s1-screen .screen-title { color:#fff; }
+.s1-screen .screen-desc { color:#e0ebe7; }
+.s1-screen .screen-actions { margin-top:0; }
+.phone-viewport:has(.s1-screen), .phone-frame:has(.s1-screen) .phone-viewport { background:#00352f; }
+.s1-screen .s1-logo-btn:focus-visible { outline-color:#fff; }
