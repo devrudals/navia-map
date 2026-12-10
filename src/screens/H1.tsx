@@ -3,7 +3,6 @@ import { COPY } from '../copy';
 import { BUTTON_ROLES, DEMO_DEVICE, getWarrantyEndLabel } from '../demo';
 import { Button } from '../components/Button';
 import { ChoiceRow } from '../components/ChoiceRow';
-import { InfoPanel } from '../components/InfoPanel';
 import { TopBar } from '../components/TopBar';
 import './H1.css';
 
@@ -22,10 +21,9 @@ export function H1({ state, dispatch, onLongPressLogo }: H1Props) {
       <TopBar showLogo onLongPressLogo={onLongPressLogo} />
 
       <h1 className="screen-title">{COPY.h1.title}</h1>
+      <p className="small-note h1-hint">{COPY.h1.buttonHintTop(BUTTON_ROLES.top)}</p>
 
       <div className="screen-body">
-        <InfoPanel value={COPY.h1.buttonHintTop(BUTTON_ROLES.top)} />
-
         {state.asActive ? (
           <ChoiceRow
             title={COPY.h1.activeAsTitle}

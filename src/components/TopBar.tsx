@@ -37,11 +37,8 @@ export function TopBar({
     }
   };
 
-  const soundLabel = !soundOn
-    ? COPY.common.soundOff
-    : soundBlocked
-      ? COPY.common.soundBlocked
-      : COPY.common.soundOn;
+  const isActiveSound = Boolean(soundOn && !soundBlocked);
+  const soundLabel = isActiveSound ? COPY.common.soundOn : COPY.common.soundOff;
 
   return (
     <header className="top-bar">
@@ -63,6 +60,16 @@ export function TopBar({
           >
             <img src="/logos/nabia-symbol.svg" alt="나비아" className="top-bar__symbol" />
           </button>
+        ) : onLongPressLogo ? (
+          <button
+            type="button"
+            className="top-bar__secret-btn"
+            aria-label="시연 메뉴 열기"
+            onPointerDown={startLongPress}
+            onPointerUp={clearLongPress}
+            onPointerLeave={clearLongPress}
+            onPointerCancel={clearLongPress}
+          />
         ) : (
           <span />
         )}
@@ -74,9 +81,9 @@ export function TopBar({
             type="button"
             className="top-bar__sound"
             onClick={onToggleSound}
-            aria-pressed={soundOn}
+            aria-pressed={isActiveSound}
           >
-            {soundOn ? (
+            {isActiveSound ? (
               <Volume2 size={20} strokeWidth={2} aria-hidden="true" />
             ) : (
               <VolumeX size={20} strokeWidth={2} aria-hidden="true" />

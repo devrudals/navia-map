@@ -1,7 +1,7 @@
 import { Copy } from 'lucide-react';
 import type { FlowAction, FlowState } from '../app/flow';
 import { COPY } from '../copy';
-import { DEMO_DEVICE, DEMO_SUPPORT, DEMO_USER } from '../demo';
+import { DEMO_SUPPORT } from '../demo';
 import { Button } from '../components/Button';
 import { CallLink } from '../components/CallLink';
 import { InfoPanel } from '../components/InfoPanel';
@@ -49,7 +49,7 @@ export function A6({ state, dispatch, onLongPressLogo }: A6Props) {
               </div>
             </div>
           }
-          note={COPY.a6.guideNote(DEMO_DEVICE.serial, DEMO_USER.name)}
+          note={COPY.a6.guideNote}
         />
 
         <Button variant="secondary" onClick={handleCopy}>

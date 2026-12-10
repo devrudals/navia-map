@@ -35,7 +35,6 @@ export function G4({ state, dispatch, captureMode, onLongPressLogo }: G4Props) {
   return (
     <div className="screen">
       <TopBar
-        showLogo
         onLongPressLogo={onLongPressLogo}
         soundOn={state.soundOn}
         soundBlocked={state.soundBlocked}

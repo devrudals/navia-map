@@ -410,6 +410,12 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     }
 
     case 'TOGGLE_SOUND': {
+      if (state.soundOn && state.soundBlocked) {
+        return {
+          ...state,
+          soundBlocked: false,
+        };
+      }
       return {
         ...state,
         soundOn: !state.soundOn,

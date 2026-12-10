@@ -93,15 +93,13 @@ export function S2({ state, dispatch, onLongPressLogo }: S2Props) {
                 : COPY.s2.bottomRole(BUTTON_ROLES.bottom)
             }
             note={
-              state.setupBottomDone
-                ? state.setupTopDone
-                  ? COPY.s2.bottomRole(BUTTON_ROLES.bottom)
-                  : undefined
-                : COPY.s2.tapHint
+              state.setupTopDone && state.setupBottomDone
+                ? COPY.s2.bottomRole(BUTTON_ROLES.bottom)
+                : undefined
             }
           />
         ) : (
-          <p className="small-note s2-hint">{COPY.s2.tapHint}</p>
+          <p className="small-note s2-hint demo-only-hint">{COPY.s2.tapHint}</p>
         )}
       </div>
 

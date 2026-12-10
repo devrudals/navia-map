@@ -30,7 +30,7 @@ export function A9({ state, dispatch, onLongPressLogo }: A9Props) {
             highlight="top"
             onPressTop={() => dispatch({ type: 'PRESS_PHYSICAL_BUTTON', position: 'top' })}
           />
-          <p className="small-note a9-hint">{COPY.a9.waitHint}</p>
+          <p className="small-note a9-hint demo-only-hint">{COPY.a9.waitHint}</p>
         </div>
 
         <div className="screen-actions">
@@ -42,7 +42,7 @@ export function A9({ state, dispatch, onLongPressLogo }: A9Props) {
 
   return (
     <div className="screen a9-screen">
-      <TopBar showLogo onLongPressLogo={onLongPressLogo} />
+      <TopBar onLongPressLogo={onLongPressLogo} />
 
       <div className="a9-center">
         <div className="a9-badge" aria-hidden="true">

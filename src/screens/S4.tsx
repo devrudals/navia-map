@@ -14,7 +14,7 @@ export interface S4Props {
 export function S4({ dispatch, onLongPressLogo }: S4Props) {
   return (
     <div className="screen s4-screen">
-      <TopBar showLogo onLongPressLogo={onLongPressLogo} />
+      <TopBar onLongPressLogo={onLongPressLogo} />
 
       <div className="s4-center">
         <div className="s4-badge" aria-hidden="true">

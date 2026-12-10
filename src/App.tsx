@@ -47,7 +47,14 @@ export function App() {
       case 'H1':
         return <H1 state={state} dispatch={dispatch} onLongPressLogo={openSheet} />;
       case 'G1':
-        return <G1 state={state} dispatch={dispatch} onLongPressLogo={openSheet} />;
+        return (
+          <G1
+            state={state}
+            dispatch={dispatch}
+            captureMode={captureMode}
+            onLongPressLogo={openSheet}
+          />
+        );
       case 'G2':
         return <G2 state={state} dispatch={dispatch} onLongPressLogo={openSheet} />;
       case 'G3':

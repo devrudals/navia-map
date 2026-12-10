@@ -11,36 +11,31 @@ import './G1.css';
 export interface G1Props {
   state: FlowState;
   dispatch: React.Dispatch<FlowAction>;
+  captureMode: boolean;
   onLongPressLogo: () => void;
 }
 
-export function G1({ state, dispatch, onLongPressLogo }: G1Props) {
+export function G1({ state, dispatch, captureMode, onLongPressLogo }: G1Props) {
   const [phase, setPhase] = useState<'idle' | 'listening' | 'heard'>('idle');
-  const timerRef = useRef<number | null>(null);
-  const doneTimerRef = useRef<number | null>(null);
+  const startTimerRef = useRef<number | null>(null);
+  const fillTimerRef = useRef<number | null>(null);
+  const navTimerRef = useRef<number | null>(null);
+  const startedRef = useRef(false);
 
   const clearTimers = () => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-      timerRef.current = null;
+    if (startTimerRef.current !== null) {
+      window.clearTimeout(startTimerRef.current);
+      startTimerRef.current = null;
     }
-    if (doneTimerRef.current !== null) {
-      window.clearTimeout(doneTimerRef.current);
-      doneTimerRef.current = null;
+    if (fillTimerRef.current !== null) {
+      window.clearTimeout(fillTimerRef.current);
+      fillTimerRef.current = null;
+    }
+    if (navTimerRef.current !== null) {
+      window.clearTimeout(navTimerRef.current);
+      navTimerRef.current = null;
     }
   };
-
-  useEffect(() => {
-    if (state.soundOn) {
-      speak(COPY.g1.speakPrompt, {
-        onBlocked: () => dispatch({ type: 'SET_SOUND_BLOCKED', blocked: true }),
-      });
-    }
-    return () => {
-      clearTimers();
-      stopSpeech();
-    };
-  }, [dispatch, state.soundOn]);
 
   const finishVoiceFlow = useCallback(() => {
     clearTimers();
@@ -48,41 +43,51 @@ export function G1({ state, dispatch, onLongPressLogo }: G1Props) {
     dispatch({ type: 'NAVIGATE', to: 'G2' });
   }, [dispatch]);
 
-  const startVoiceFlow = useCallback(() => {
-    if (phase === 'listening') {
-      setPhase('heard');
-      finishVoiceFlow();
-      return;
-    }
-    if (phase === 'heard') {
-      finishVoiceFlow();
-      return;
-    }
-
+  const beginListening = useCallback(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
     clearTimers();
-    stopSpeech();
-    dispatch({ type: 'SET_SOUND_BLOCKED', blocked: false });
     setPhase('listening');
 
-    timerRef.current = window.setTimeout(() => {
+    fillTimerRef.current = window.setTimeout(() => {
       setPhase('heard');
       dispatch({ type: 'SELECT_DESTINATION', destinationId: DEFAULT_DESTINATION.id });
       if (state.soundOn) {
         speak(COPY.g1.heardSpeak(DEFAULT_DESTINATION.name), {
-          onEnd: () => {
-            doneTimerRef.current = window.setTimeout(finishVoiceFlow, 400);
-          },
+          onBlocked: () => dispatch({ type: 'SET_SOUND_BLOCKED', blocked: true }),
         });
-        doneTimerRef.current = window.setTimeout(finishVoiceFlow, 1400);
-      } else {
-        doneTimerRef.current = window.setTimeout(finishVoiceFlow, 900);
       }
-    }, 1400);
-  }, [dispatch, finishVoiceFlow, phase, state.soundOn]);
+      navTimerRef.current = window.setTimeout(finishVoiceFlow, 1000);
+    }, 2500);
+  }, [dispatch, finishVoiceFlow, state.soundOn]);
+
+  useEffect(() => {
+    if (state.soundOn) {
+      speak(COPY.g1.speakPrompt, {
+        onBlocked: () => dispatch({ type: 'SET_SOUND_BLOCKED', blocked: true }),
+      });
+    }
+    if (!captureMode) {
+      startTimerRef.current = window.setTimeout(beginListening, 1500);
+    }
+    return () => {
+      clearTimers();
+      stopSpeech();
+    };
+  }, [beginListening, captureMode, dispatch, state.soundOn]);
+
+  const handlePressRing = useCallback(() => {
+    dispatch({ type: 'SET_SOUND_BLOCKED', blocked: false });
+    if (phase === 'idle') {
+      beginListening();
+      return;
+    }
+    finishVoiceFlow();
+  }, [beginListening, dispatch, finishVoiceFlow, phase]);
 
   useEffect(() => {
     if (state.g1DemoTrigger > 0) {
-      startVoiceFlow();
+      handlePressRing();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.g1DemoTrigger]);
@@ -94,7 +99,6 @@ export function G1({ state, dispatch, onLongPressLogo }: G1Props) {
     <div className="screen g1-screen">
       <TopBar
         onBack={state.history.length > 0 ? () => dispatch({ type: 'BACK' }) : undefined}
-        showLogo={state.history.length === 0}
         onLongPressLogo={onLongPressLogo}
         soundOn={state.soundOn}
         soundBlocked={state.soundBlocked}
@@ -111,7 +115,7 @@ export function G1({ state, dispatch, onLongPressLogo }: G1Props) {
           listening={phase === 'listening'}
           label={label}
           transcript={transcript}
-          onPress={startVoiceFlow}
+          onPress={handlePressRing}
         />
       </div>
 

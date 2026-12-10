@@ -15,7 +15,8 @@
 
 .top-bar__back,
 .top-bar__sound,
-.top-bar__logo-btn {
+.top-bar__logo-btn,
+.top-bar__secret-btn {
   min-width: 56px;
   min-height: 56px;
   padding: 0 var(--sp-2);
@@ -30,6 +31,12 @@
   line-height: var(--lh-small);
   font-weight: 500;
   color: var(--text);
+}
+
+.top-bar__secret-btn {
+  width: 56px;
+  height: 56px;
+  padding: 0;
 }
 
 .top-bar__back:hover,

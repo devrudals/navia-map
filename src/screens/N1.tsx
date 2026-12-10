@@ -28,7 +28,6 @@ export function N1({ state, dispatch, onLongPressLogo }: N1Props) {
     <div className="screen">
       <TopBar
         onBack={state.history.length > 0 ? () => dispatch({ type: 'BACK' }) : undefined}
-        showLogo={state.history.length === 0}
         onLongPressLogo={onLongPressLogo}
         soundOn={state.soundOn}
         soundBlocked={state.soundBlocked}

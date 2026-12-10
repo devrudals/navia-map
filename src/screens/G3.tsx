@@ -56,7 +56,6 @@ export function G3({ state, dispatch, onLongPressLogo }: G3Props) {
   return (
     <div className="screen g3-screen">
       <TopBar
-        showLogo
         onLongPressLogo={onLongPressLogo}
         soundOn={state.soundOn}
         soundBlocked={state.soundBlocked}

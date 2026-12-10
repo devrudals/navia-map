@@ -172,6 +172,14 @@ img {
     border-radius: 0;
     box-shadow: none;
   }
+
+  .demo-only-hint {
+    display: none;
+  }
+}
+
+.app-shell.capture-mode .demo-only-hint {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
