@@ -1021,7 +1021,7 @@
   left: 1556px;
   top: 82px;
   width: 308px;
-  padding: 16px 14px 14px;
+  padding: 12px 12px 12px;
   border-radius: 22px;
   background-color: var(--stage-frost);
   backdrop-filter: blur(14px);
@@ -1035,7 +1035,7 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 0 4px 10px;
+  padding: 0 4px 8px;
 }
 
 .scenario-panel__title {
@@ -1065,7 +1065,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 6px 10px;
   border: 1px solid transparent;
   border-radius: 14px;
   background-color: var(--card);
@@ -1129,7 +1129,7 @@
 .scenario-panel__foot {
   display: flex;
   gap: 6px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .scenario-panel__all,
@@ -1157,4 +1157,58 @@
   border: 1px solid var(--line);
   background-color: var(--card);
   color: var(--text);
+}
+
+/* 목소리 고르기 (시나리오 패널 아래) */
+.scenario-panel__voice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.scenario-panel__voice-label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.scenario-panel__voice-select {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+}
+
+.scenario-panel__voice-try {
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scenario-panel__voice-empty {
+  margin: 8px 4px 0;
+  font-size: 13px;
+  color: var(--text-2);
 }

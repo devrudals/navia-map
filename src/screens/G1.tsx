@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FlowAction, FlowState } from '../app/flow';
-import { speak, stopSpeech } from '../app/speech';
+import { afterSpeech, speak, stopSpeech } from '../app/speech';
 import { COPY } from '../copy';
 import { DEFAULT_DESTINATION, DEMO_SUPPORT } from '../demo';
 import { Button } from '../components/Button';
@@ -17,14 +17,15 @@ export interface G1Props {
 
 export function G1({ state, dispatch, captureMode, onLongPressLogo }: G1Props) {
   const [phase, setPhase] = useState<'idle' | 'listening' | 'heard'>('idle');
-  const startTimerRef = useRef<number | null>(null);
+  // 시작·이동은 안내 음성이 끝난 뒤에 한다(말을 끊지 않게)
+  const startTimerRef = useRef<(() => void) | null>(null);
   const fillTimerRef = useRef<number | null>(null);
-  const navTimerRef = useRef<number | null>(null);
+  const navTimerRef = useRef<(() => void) | null>(null);
   const startedRef = useRef(false);
 
   const clearTimers = () => {
     if (startTimerRef.current !== null) {
-      window.clearTimeout(startTimerRef.current);
+      startTimerRef.current();
       startTimerRef.current = null;
     }
     if (fillTimerRef.current !== null) {
@@ -32,7 +33,7 @@ export function G1({ state, dispatch, captureMode, onLongPressLogo }: G1Props) {
       fillTimerRef.current = null;
     }
     if (navTimerRef.current !== null) {
-      window.clearTimeout(navTimerRef.current);
+      navTimerRef.current();
       navTimerRef.current = null;
     }
   };
@@ -57,7 +58,7 @@ export function G1({ state, dispatch, captureMode, onLongPressLogo }: G1Props) {
           onBlocked: () => dispatch({ type: 'SET_SOUND_BLOCKED', blocked: true }),
         });
       }
-      navTimerRef.current = window.setTimeout(finishVoiceFlow, 1000);
+      navTimerRef.current = afterSpeech(1000, finishVoiceFlow);
     }, 2500);
   }, [dispatch, finishVoiceFlow, state.soundOn]);
 
@@ -68,7 +69,7 @@ export function G1({ state, dispatch, captureMode, onLongPressLogo }: G1Props) {
       });
     }
     if (!captureMode) {
-      startTimerRef.current = window.setTimeout(beginListening, 1500);
+      startTimerRef.current = afterSpeech(1500, beginListening);
     }
     return () => {
       clearTimers();

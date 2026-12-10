@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FlowAction, FlowState } from '../app/flow';
-import { speak, stopSpeech } from '../app/speech';
+import { afterSpeech, speak, stopSpeech } from '../app/speech';
 import { COPY } from '../copy';
 import { BUTTON_ROLES } from '../demo';
 import { Button } from '../components/Button';
@@ -27,8 +27,8 @@ export function S2({ state, dispatch, onLongPressLogo }: S2Props) {
       setReadyForBottom(true);
       return;
     }
-    const timer = window.setTimeout(() => setReadyForBottom(true), 1000);
-    return () => window.clearTimeout(timer);
+    // 위 버튼 역할 안내가 끝까지 나온 뒤 아래 버튼 차례로 넘어간다
+    return afterSpeech(1000, () => setReadyForBottom(true));
   }, [state.setupTopDone, state.setupBottomDone]);
 
   useEffect(() => {

@@ -13,7 +13,7 @@ import {
 } from 'react';
 import type { FlowAction, FlowState, ScreenId } from '../app/flow';
 import { hasRealRoute } from '../app/route';
-import { stopSpeech } from '../app/speech';
+import { isSpeaking, stopSpeech } from '../app/speech';
 import { Toast } from '../components/Toast';
 import { COPY } from '../copy';
 import { DEMO_SUPPORT, getDestinationById } from '../demo';
@@ -477,125 +477,139 @@ export function StageShell({
         };
         requestAnimationFrame(frame);
       });
-    const say = (text: string, kindOf: StageSubtitle['kind'] = 'context') =>
+    // 안내 음성이 끝날 때까지 기다린다 — 다음 동작이 말을 끊지 않게
+    const idle = async () => {
+      if (!isSpeaking()) return;
+      await waitFor(() => !isSpeaking(), 25000);
+      await wait(500);
+    };
+    /** 최소 ms를 기다리고, 그때 말하는 중이면 끝까지 듣는다 */
+    const beat = async (ms: number) => {
+      await wait(ms);
+      await idle();
+    };
+    /** 무대 자막. 앱이 말하는 중이면 말이 끝난 뒤에 띄운다 */
+    const say = async (text: string, kindOf: StageSubtitle['kind'] = 'context') => {
+      await idle();
       showFlash(text, kindOf);
+    };
 
     // ① 처음 붙이고 등록하기
     const setupPart = async () => {
-      say(COPY.stage.autoIntroSetup);
-      await wait(2600);
+      await say(COPY.stage.autoIntroSetup);
+      await beat(2600);
       wakePhone();
-      await wait(1800);
-      say(COPY.stage.autoAttach);
-      await wait(1200);
+      await beat(1800);
+      await say(COPY.stage.autoAttach);
+      await beat(1200);
       await attachSlowly();
-      await wait(2200);
+      await beat(2200);
       pressDevice('top');
       await waitFor(() => live.current.appOpen && live.current.screen === 'S1', 3000);
-      await wait(2200);
+      await beat(2200);
       dispatch({ type: 'START_SETUP' });
-      await wait(1800);
+      await beat(1800);
       pressDevice('top');
-      await wait(1600);
+      await beat(1600);
       pressDevice('bottom');
-      await wait(2400);
+      await beat(2400);
       dispatch({ type: 'NAVIGATE', to: 'S3' });
-      await wait(2000);
+      await beat(2000);
       dispatch({ type: 'NAVIGATE', to: 'S4' });
-      await wait(2400);
+      await beat(2400);
       dispatch({ type: 'OPEN_APP_ICON' });
-      await wait(2000);
-      say(COPY.stage.autoSetupDone);
-      await wait(2600);
+      await beat(2000);
+      await say(COPY.stage.autoSetupDone);
+      await beat(2600);
     };
 
     // ② 목적지 말하고 출발 → 방향 맞추기 → 화면 끄고 걷기 → 도착 → 장소 탐색
     const guidePart = async () => {
-      say(COPY.stage.autoIntro);
-      await wait(2800);
-      say(COPY.stage.autoGuide);
-      await wait(1600);
+      await say(COPY.stage.autoIntro);
+      await beat(2800);
+      await say(COPY.stage.autoGuide);
+      await beat(1600);
       pressDevice('top');
       await waitFor(() => live.current.screen === 'G1', 3000);
-      await wait(1800);
-      say(DEMO_SUPPORT.speechSample, 'user');
-      await waitFor(() => live.current.screen === 'G2', 9000);
-      await wait(3400);
+      await beat(1800);
+      await say(DEMO_SUPPORT.speechSample, 'user');
+      await waitFor(() => live.current.screen === 'G2', 15000);
+      await beat(3400);
       dispatch({ type: 'START_GUIDE' });
-      await waitFor(() => live.current.flow.oriented, 10000);
-      await wait(3200);
-      say(COPY.stage.autoScreenOff);
-      await wait(1600);
+      await waitFor(() => live.current.flow.oriented, 20000);
+      await beat(3200);
+      await say(COPY.stage.autoScreenOff);
+      await beat(1600);
       pressPower();
-      await wait(3600);
+      await beat(3600);
       dispatch({ type: 'NEXT_STEP' });
-      await wait(7000);
+      await beat(7000);
       dispatch({ type: 'NEXT_STEP' });
-      await wait(4200);
+      await beat(4200);
       pressPower(); // 다시 켜서 확인
-      await wait(3600);
+      await beat(3600);
       dispatch({ type: 'NEXT_STEP' });
-      await wait(6800);
+      await beat(6800);
       dispatch({ type: 'NEXT_STEP' }); // 도착
-      await wait(4600);
-      say(COPY.stage.autoNearby);
-      await wait(1600);
+      await beat(4600);
+      await say(COPY.stage.autoNearby);
+      await beat(1600);
       pressDevice('bottom');
-      await wait(5200);
+      await beat(5200);
     };
 
     // ③ 걷는 중: 잘 가고 있는지 확인 · 길 이탈 · 화면 꺼짐
     const walkingPart = async () => {
-      say(COPY.stage.autoWalkIntro);
-      await wait(3000);
+      await say(COPY.stage.autoWalkIntro);
+      await beat(3000);
       pressDevice('top');
-      await wait(5600);
-      say(COPY.stage.autoOffRouteIntro);
-      await wait(2000);
+      await beat(5600);
+      await say(COPY.stage.autoOffRouteIntro);
+      await beat(2000);
       triggerOffRoute();
       await waitFor(() => live.current.screen === 'G4', 4000);
-      await waitFor(() => live.current.screen === 'G3', 6000);
-      await wait(3600);
-      say(COPY.stage.autoScreenOffTry);
-      await wait(1800);
+      await waitFor(() => live.current.screen === 'G3', 12000);
+      await beat(3600);
+      await say(COPY.stage.autoScreenOffTry);
+      await beat(1800);
       pressPower();
-      await wait(1600);
+      await beat(1600);
       pressDevice('top');
-      await wait(3400);
+      await beat(3400);
       dispatch({ type: 'NEXT_STEP' });
-      await wait(5000);
+      await beat(5000);
       pressPower();
-      await wait(2600);
+      await beat(2600);
       pressDevice('top');
-      await wait(5400);
+      await beat(5400);
     };
 
     // ④ 고장 났을 때: 점검 → 무료 교체 → 우체통 반송 → 진행 확인
     const asPart = async () => {
-      say(COPY.stage.autoAsIntro);
-      await wait(2600);
+      await say(COPY.stage.autoAsIntro);
+      await beat(2600);
       dispatch({ type: 'NAVIGATE', to: 'A1' });
-      await wait(2600);
+      await beat(2600);
       dispatch({ type: 'SET_CHECK_MODE', mode: 'ng' });
       dispatch({ type: 'SET_AS_REASON', reason: 'no_response' });
       dispatch({ type: 'NAVIGATE', to: 'A2' });
-      await wait(2200);
-      say(COPY.stage.autoAsCheck);
-      await wait(1400);
+      await beat(2200);
+      await say(COPY.stage.autoAsCheck);
+      await beat(1400);
       pressDevice('top');
-      await wait(3400);
+      await beat(3400);
       dispatch({ type: 'NAVIGATE', to: 'A4' });
-      await wait(3200);
+      await beat(3200);
       dispatch({ type: 'ENTER_A7' });
-      await wait(3400);
+      await beat(3400);
       dispatch({ type: 'ENTER_A8', step: 1 });
-      await wait(2800);
+      await beat(2800);
       dispatch({ type: 'NEXT_STEP' });
-      await wait(2600);
+      await beat(2600);
       dispatch({ type: 'NEXT_STEP' });
-      await wait(3000);
-      say(COPY.stage.autoAsEnd);
-      await wait(3000);
+      await beat(3000);
+      await say(COPY.stage.autoAsEnd);
+      await beat(3000);
     };
 
     try {
@@ -629,7 +643,7 @@ export function StageShell({
         detachDevice();
         await wait(3200);
       }
-      say(COPY.stage.autoEnd);
+      await say(COPY.stage.autoEnd);
     } catch {
       // 멈춤
     } finally {
@@ -642,7 +656,7 @@ export function StageShell({
   const keyHandlerRef = useRef<(e: KeyboardEvent) => void>(() => undefined);
   keyHandlerRef.current = (e: KeyboardEvent) => {
     const target = e.target as HTMLElement | null;
-    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
     switch (e.key) {
       case 'd':
       case 'D':

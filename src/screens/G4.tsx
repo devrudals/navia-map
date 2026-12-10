@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import type { FlowAction, FlowState } from '../app/flow';
-import { speak, stopSpeech } from '../app/speech';
+import { afterSpeech, speak, stopSpeech } from '../app/speech';
 import { COPY } from '../copy';
 import { Button } from '../components/Button';
 import { InfoPanel } from '../components/InfoPanel';
@@ -23,11 +23,10 @@ export function G4({ state, dispatch, captureMode, onLongPressLogo }: G4Props) {
     if (captureMode) {
       return () => stopSpeech();
     }
-    const timer = window.setTimeout(() => {
-      dispatch({ type: 'RETURN_FROM_G4' });
-    }, 2000);
+    // '괜찮아요' 안내가 끝까지 나온 뒤 길 안내로 돌아간다
+    const cancelWait = afterSpeech(2000, () => dispatch({ type: 'RETURN_FROM_G4' }));
     return () => {
-      window.clearTimeout(timer);
+      cancelWait();
       stopSpeech();
     };
   }, [captureMode, dispatch, state.soundOn]);

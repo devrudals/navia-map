@@ -8,7 +8,7 @@ import {
   segmentMeters,
   turnAtStep,
 } from '../app/route';
-import { speak, stopSpeech } from '../app/speech';
+import { afterSpeech, speak, stopSpeech } from '../app/speech';
 import { COPY } from '../copy';
 import { getDestinationById } from '../demo';
 import { Button } from '../components/Button';
@@ -58,7 +58,7 @@ export function G3({ state, dispatch, onLongPressLogo }: G3Props) {
       });
     }
     let raf = 0;
-    let timer = 0;
+    let cancelWait = () => undefined as void;
     const t0 = performance.now();
     const tick = (now: number) => {
       const u = Math.min(1, (now - t0) / ORIENT_MS);
@@ -67,14 +67,15 @@ export function G3({ state, dispatch, onLongPressLogo }: G3Props) {
       if (u < 1) {
         raf = requestAnimationFrame(tick);
       } else {
-        if (state.soundOn) speak(COPY.g3.orientDoneSpeak);
-        timer = window.setTimeout(() => dispatch({ type: 'SET_ORIENTED' }), 1800);
+        // 앞 안내가 끝까지 나온 뒤 '좋아요'를 말하고, 그 말도 끝나면 첫 안내로 넘어간다
+        if (state.soundOn) speak(COPY.g3.orientDoneSpeak, { queue: true });
+        cancelWait = afterSpeech(1200, () => dispatch({ type: 'SET_ORIENTED' }));
       }
     };
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
-      window.clearTimeout(timer);
+      cancelWait();
       stopSpeech();
     };
     // 방향 맞추기는 안내를 시작할 때 한 번
