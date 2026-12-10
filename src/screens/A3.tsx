@@ -42,6 +42,7 @@ export function A3({ state, dispatch, onLongPressLogo }: A3Props) {
             {COPY.a3.ngNextBtn}
           </Button>
         )}
+        <Button variant="text" onClick={()=>dispatch({type:'NAVIGATE',to:'A2',pushHistory:false})}>다시 점검하기</Button>
         <CallLink onCall={() => dispatch({ type: 'SHOW_TOAST', message: COPY.common.callToast })} />
       </div>
     </div>

@@ -32,7 +32,7 @@ export function A8({ state, dispatch, onLongPressLogo }: A8Props) {
 
       <div className="screen-body">
         <StepTracker steps={steps} currentIndex={state.asStep} />
-        {!arrived ? <p className="small-note">{COPY.a8.nextNote}</p> : null}
+        {!arrived ? <p className="small-note">{state.asStep===1&&!lost?'방문 일정을 안내받으면 포장한 기기를 문 앞에 놓아 주세요.': '새 기기 배송 안내를 기다려 주세요.'} {COPY.a8.nextNote}</p> : null}
       </div>
 
       <div className="screen-actions">

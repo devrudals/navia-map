@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Copy } from 'lucide-react';
 import type { FlowAction, FlowState } from '../app/flow';
 import { COPY } from '../copy';
@@ -24,6 +25,7 @@ export function A6({ state, dispatch, onLongPressLogo }: A6Props) {
     dispatch({ type: 'SHOW_TOAST', message: COPY.a6.copiedToast });
   };
 
+  const [sent,setSent]=useState(false);
   const handleSent = () => {
     if (state.asReason === 'lost') {
       dispatch({ type: 'ENTER_A8', step: 0 });
@@ -59,9 +61,7 @@ export function A6({ state, dispatch, onLongPressLogo }: A6Props) {
       </div>
 
       <div className="screen-actions">
-        <Button variant="primary" onClick={handleSent}>
-          {COPY.a6.sentBtn}
-        </Button>
+        {sent?<><p className="small-note">입금 확인을 기다리고 있어요. 확인되면 문자로 알려 드려요.</p><Button variant="secondary" onClick={handleSent}>입금 확인 완료 (시연)</Button></>:<Button variant="primary" onClick={()=>setSent(true)}>{COPY.a6.sentBtn}</Button>}
         <CallLink onCall={() => dispatch({ type: 'SHOW_TOAST', message: COPY.common.callToast })} />
       </div>
     </div>

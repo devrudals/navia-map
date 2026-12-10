@@ -23,8 +23,11 @@ export function A9({ state, dispatch, onLongPressLogo }: A9Props) {
 
         <div className="screen-body">
           <DeviceBack
-            highlight="top"
+            highlight={state.setupTopDone?'bottom':'top'}
+            checkedTop={state.setupTopDone}
+            checkedBottom={state.setupBottomDone}
             onPressTop={() => dispatch({ type: 'PRESS_PHYSICAL_BUTTON', position: 'top' })}
+            onPressBottom={() => dispatch({ type: 'PRESS_PHYSICAL_BUTTON', position: 'bottom' })}
           />
           <p className="small-note a9-hint demo-only-hint">{COPY.a9.waitHint}</p>
         </div>

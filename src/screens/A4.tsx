@@ -35,6 +35,7 @@ export function A4({ state, dispatch, onLongPressLogo }: A4Props) {
 
       <div className="screen-body">
         <InfoPanel value={reasonLine} note={COPY.a4.commonNote} />
+        <p className="small-note">{state.asReason==='lost'?'결제를 확인한 뒤 새 기기를 보내 드려요.':'교체를 접수하면 기존 기기를 방문 수거하고 새 기기를 보내 드려요.'}</p>
       </div>
 
       <div className="screen-actions">

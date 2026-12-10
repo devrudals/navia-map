@@ -154,7 +154,7 @@ export const COPY = {
   },
   a2: {
     title: '같이 확인해 볼게요',
-    desc: '안 되는 버튼을 꾹 눌러 보세요',
+    desc: '휴대폰 잠금을 풀고, 반응이 없는 버튼을 눌러 볼게요.',
     countdown: (sec: number) => `남은 시간 ${sec}초`,
     countdownNote: '신호가 오면 다음 화면으로 넘어가요',
   },
@@ -203,12 +203,12 @@ export const COPY = {
     sentBtn: '보냈어요',
   },
   a7: {
-    title: '기기를 포장해 문 앞에 놓아 주세요',
-    pickupIntro: '교체 접수와 방문 수거를 신청했어요',
-    pickupDetail: '기기를 포장해 문 앞에 두시면 택배 기사님이 수거해요',
+    title: '기기 방문 수거',
+    pickupIntro: '수거할 주소를 확인해 주세요.',
+    pickupDetail: '주소를 확인하면 방문 일정을 안내해 드려요.',
     addressLabel: '수거할 주소',
     pickupSteps: ['① 기기 포장', '② 문 앞에 두기', '③ 수거 확인'],
-    postedBtn: '문 앞에 두었어요',
+    postedBtn: '방문 수거 신청하기',
   },
   a8: {
     title: (step: number, lost: boolean) =>
@@ -220,8 +220,8 @@ export const COPY = {
     receivedBtn: '새 기기 받았어요',
   },
   a9: {
-    waitTitle: '새 기기를 붙이고 위 버튼을 눌러 주세요',
-    waitHint: '그림 속 위 버튼이나 시연 조절판으로 눌러 보세요',
+    waitTitle: '새 기기의 두 버튼을 연결해 주세요',
+    waitHint: '나비아를 붙인 뒤 나비 버튼과 돋보기 버튼을 차례로 눌러 주세요.',
     doneTitle: '다시 1년 무료예요',
     renewedLine: '새 기기를 받은 날부터 1년간 무료로 바꿔 드려요',
     letterNote: '함께 보낸 손편지도 읽어 보세요',

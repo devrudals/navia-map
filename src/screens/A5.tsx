@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Button } from '../components/Button';
 import type { FlowAction, FlowState } from '../app/flow';
 import { COPY } from '../copy';
 import { CallLink } from '../components/CallLink';
@@ -12,8 +14,8 @@ export interface A5Props {
 }
 
 export function A5({ state, dispatch, onLongPressLogo }: A5Props) {
+  const [confirm,setConfirm]=useState(false);
   const handleNaverPay = () => {
-    dispatch({ type: 'SHOW_TOAST', message: COPY.a5.naverToast });
     if (state.asReason === 'lost') {
       dispatch({ type: 'ENTER_A8', step: 0 });
     } else {
@@ -31,7 +33,7 @@ export function A5({ state, dispatch, onLongPressLogo }: A5Props) {
         <ChoiceRow
           title={COPY.a5.naverTitle}
           description={COPY.a5.naverDesc}
-          onClick={handleNaverPay}
+          onClick={()=>setConfirm(true)}
         />
         <ChoiceRow
           title={COPY.a5.bankTitle}
@@ -41,6 +43,7 @@ export function A5({ state, dispatch, onLongPressLogo }: A5Props) {
       </div>
 
       <div className="screen-actions">
+        {confirm&&<><p className="small-note">교체 비용 9,900원 · 네이버페이 결제 확인 후 진행해요.</p><Button variant="primary" onClick={handleNaverPay}>결제 완료 (시연)</Button></>}
         <CallLink onCall={() => dispatch({ type: 'SHOW_TOAST', message: COPY.common.callToast })} />
       </div>
     </div>

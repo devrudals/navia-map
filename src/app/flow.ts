@@ -179,6 +179,8 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         asActive: ['A7', 'A8', 'A9'].includes(action.to),
         asStep: action.to === 'A8' ? 1 : action.to === 'A9' ? 3 : 0,
         a9Registered: false,
+        setupTopDone: action.to === 'A9' ? false : state.setupTopDone,
+        setupBottomDone: action.to === 'A9' ? false : state.setupBottomDone,
         guideStep: 0,
         oriented: action.to === 'G3' || action.to === 'G4' || action.to === 'G5',
         toast: null,
@@ -223,13 +225,9 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
         };
       }
       if (state.screen === 'A9') {
-        if (!state.a9Registered) {
-          return {
-            ...state,
-            a9Registered: true,
-          };
-        }
-        return state;
+        if(state.a9Registered)return state;
+        if(action.position==='top')return {...state,setupTopDone:true,a9Registered:state.setupBottomDone};
+        return {...state,setupBottomDone:true,a9Registered:state.setupTopDone};
       }
       if (state.screen === 'G3' && BUTTON_ROLES[action.position] === 'guide') {
         // 안내 중 위 버튼: 잘 가고 있는지 확인하고 지금 할 일을 다시 들려준다
@@ -308,6 +306,8 @@ export function flowReducer(state: FlowState, action: FlowAction): FlowState {
     case 'ENTER_A9': {
       return {
         ...state,
+        setupTopDone:false,
+        setupBottomDone:false,
         a9Registered: false,
         screen: 'A9',
         history: [...state.history, state.screen],
