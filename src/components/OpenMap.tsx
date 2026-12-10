@@ -19,11 +19,11 @@ export interface OpenMapProps {
   useRealRoute?: boolean;
 }
 
-function getCssToken(name: string): string {
+export function getCssToken(name: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
-function buildNabiaStyle(): StyleSpecification {
+export function buildNabiaStyle(): StyleSpecification {
   const sunken = getCssToken('--sunken');
   const card = getCssToken('--card');
   const line = getCssToken('--line');
