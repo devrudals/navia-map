@@ -31,9 +31,10 @@ export function PhoneFrame({
       stage.style.setProperty('--preview-scale', String(scale));
     };
     fit();
+    window.addEventListener('resize', fit);
     const observer = new ResizeObserver(fit);
     observer.observe(stage);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); window.removeEventListener('resize', fit); };
   }, [captureMode]);
   const shellClass = [
     'app-shell',
@@ -48,7 +49,7 @@ export function PhoneFrame({
       {!captureMode ? <DemoPanel state={state} dispatch={dispatch} variant="sidebar" /> : null}
       <div className="preview-stage" ref={stageRef}>
       <div className="phone-frame">
-        <main className="phone-viewport">
+        <main className="phone-viewport" key={state.screen}>
           {children}
           <Toast message={state.toast} onDismiss={() => dispatch({ type: 'CLEAR_TOAST' })} />
         </main>

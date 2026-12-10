@@ -230,3 +230,46 @@ img {
 @media (max-width:767px) {
   .preview-stage { width:100%; }
 }
+
+/* Keep the grid bounded by the browser, not its unscaled phone child. */
+@media (min-width:768px) {
+  .app-shell:not(.capture-mode) {
+    grid-template-rows:minmax(0,1fr);
+    align-items:stretch;
+  }
+  .app-shell:not(.capture-mode) .preview-stage {
+    position:relative;
+    display:block;
+    height:auto;
+    min-height:0;
+    padding:0;
+  }
+  .app-shell:not(.capture-mode) .phone-frame {
+    position:absolute;
+    top:50%; left:50%;
+    transform:translate(-50%,-50%) scale(var(--preview-scale,0.75));
+    width:376px; height:796px;
+    padding:8px;
+  }
+  .app-shell:not(.capture-mode) .phone-viewport {
+    position:relative;
+    width:360px; height:780px;
+    padding:42px 0 0;
+    overflow:hidden;
+    display:flex;
+  }
+  .app-shell:not(.capture-mode) .phone-viewport > .screen {
+    flex:1 1 0;
+    min-height:0;
+    max-height:100%;
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .app-shell:not(.capture-mode) .phone-viewport > .screen::-webkit-scrollbar { display:none; }
+  .app-shell:not(.capture-mode) .phone-viewport > .screen > * { flex-shrink:0; }
+  .app-shell:not(.capture-mode) .phone-viewport > .s1-screen > .s1-brand { flex:1 0 auto; }
+  .app-shell:not(.capture-mode) .phone-viewport > .screen > .screen-actions { flex-shrink:0; }
+}
