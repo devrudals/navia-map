@@ -39,7 +39,7 @@ export function DeviceBack({
               .filter(Boolean)
               .join(' ')}
           >
-            <img src="/logos/nabia-symbol-white.svg" alt="" />
+            <img src={`${import.meta.env.BASE_URL}logos/nabia-symbol-white.svg`} alt="" />
           </span>
           <span
             className={[

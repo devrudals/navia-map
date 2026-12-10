@@ -970,7 +970,7 @@ export function StageShell({
               {nfcBanner ? (
                 <div className="stage-nfc-banner" role="status">
                   <span className="stage-nfc-banner__icon" aria-hidden="true">
-                    <img src="/logos/nabia-symbol-white.svg" alt="" width={22} height={25} />
+                    <img src={`${import.meta.env.BASE_URL}logos/nabia-symbol-white.svg`} alt="" width={22} height={25} />
                   </span>
                   <span className="stage-nfc-banner__text">
                     <span className="stage-nfc-banner__title">

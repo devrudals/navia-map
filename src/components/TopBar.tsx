@@ -58,7 +58,7 @@ export function TopBar({
             onPointerLeave={clearLongPress}
             onPointerCancel={clearLongPress}
           >
-            <img src="/logos/nabia-symbol.svg" alt="나비아" className="top-bar__symbol" />
+            <img src={`${import.meta.env.BASE_URL}logos/nabia-symbol.svg`} alt="나비아" className="top-bar__symbol" />
           </button>
         ) : onLongPressLogo ? (
           <button

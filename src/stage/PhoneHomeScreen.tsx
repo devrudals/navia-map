@@ -31,7 +31,7 @@ export function PhoneHomeScreen({ registered, onOpenNabia }: PhoneHomeScreenProp
             onClick={onOpenNabia}
           >
             <span className="phone-home__nabia-icon">
-              <img src="/logos/nabia-symbol.svg" alt="" width={40} height={40} />
+              <img src={`${import.meta.env.BASE_URL}logos/nabia-symbol.svg`} alt="" width={40} height={40} />
             </span>
             <span className="phone-home__nabia-label">{COPY.stage.homeNabiaIcon}</span>
           </button>

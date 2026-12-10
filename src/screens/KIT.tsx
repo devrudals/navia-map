@@ -57,8 +57,8 @@ export function KIT({ state, dispatch, onLongPressLogo }: KitScreenProps) {
         <section className="kit-section">
           <h2 className="kit-section__heading">{COPY.kit.sections.logo}</h2>
           <div className="kit-logos">
-            <img src="/logos/nabia-logo.svg" alt="나비아 로고" className="kit-logos__main" />
-            <img src="/logos/nabia-symbol.svg" alt="나비아 심볼" className="kit-logos__symbol" />
+            <img src={`${import.meta.env.BASE_URL}logos/nabia-logo.svg`} alt="나비아 로고" className="kit-logos__main" />
+            <img src={`${import.meta.env.BASE_URL}logos/nabia-symbol.svg`} alt="나비아 심볼" className="kit-logos__symbol" />
           </div>
         </section>
 

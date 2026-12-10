@@ -133,7 +133,7 @@ export function NabiaDevice({
           }}
         >
           <img
-            src="/logos/nabia-symbol-white.svg"
+            src={`${import.meta.env.BASE_URL}logos/nabia-symbol-white.svg`}
             alt=""
             className="stage-device__symbol"
             draggable={false}

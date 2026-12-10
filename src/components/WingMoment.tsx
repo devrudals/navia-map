@@ -11,7 +11,7 @@ export function WingMoment({ visible, triggerKey = 0 }: WingMomentProps) {
 
   return (
     <div key={triggerKey} className="wing-moment" role="status" aria-live="polite">
-      <img src="/logos/nabia-wing.svg" alt="" className="wing-moment__wing" aria-hidden="true" />
+      <img src={`${import.meta.env.BASE_URL}logos/nabia-wing.svg`} alt="" className="wing-moment__wing" aria-hidden="true" />
       <span className="wing-moment__text">{COPY.common.wingMessage}</span>
     </div>
   );

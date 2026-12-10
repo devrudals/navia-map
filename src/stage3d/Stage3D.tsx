@@ -363,7 +363,7 @@ function Device3D(p: Device3DProps) {
   useCursor(hoverBody && !p.attached && !p.isDragging, 'grab');
   useCursor(hoverBtn && p.attached, 'pointer');
 
-  const logo = useTexture('/logos/nabia-symbol-white.svg');
+  const logo = useTexture(`${import.meta.env.BASE_URL}logos/nabia-symbol-white.svg`);
   useEffect(() => {
     logo.colorSpace = THREE.SRGBColorSpace;
     logo.anisotropy = 8;
